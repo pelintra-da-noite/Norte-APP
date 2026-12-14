@@ -290,6 +290,16 @@ body::before,body::after,.sph{animation:none!important}
 html[data-m="light"] .ins.solo{background:rgba(255,255,255,.7);border-color:rgba(22,28,46,.1);color:var(--t)}
 html[data-m="light"] .ins.solo small{color:var(--m)}
 .tile{box-shadow:inset 0 0 34px rgba(255,255,255,.07)!important}
+
+/* v54: prioridade em bolha, relatório e diário */
+.pri{display:flex;align-items:center;gap:14px;margin:4px 0 6px;padding:14px 18px;border-radius:30px;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);border-top-color:rgba(255,255,255,.34)}
+.pri small{display:block;font-size:11px;letter-spacing:.08em;opacity:.55}.pri b{font-weight:500;font-size:17px;line-height:1.25}
+.pri.d b{opacity:.45;text-decoration:line-through}
+html[data-m="light"] .pri{background:rgba(255,255,255,.72);border-color:rgba(22,28,46,.1);color:var(--t)}
+.pnl{font-size:9.5px;letter-spacing:.06em;opacity:.6;text-align:right;line-height:1.2;max-width:96px}
+.tc.pn{border-color:rgba(255,160,90,.35)}
+.mch{display:inline-block;color:#000;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.ov.fecho{padding-bottom:20px}
 </style></head><body>
 <div id="toast"></div><div id="m"></div>
 <nav id="nv"><div></div></nav>
@@ -298,14 +308,14 @@ const $=s=>document.querySelector(s),KEY="ascend_v1";
 const dk=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const DEF=()=>({name:"",prio:{},tasks:[],habits:[],goals:[],sessions:[],diary:{},first:{},work:[],wgoal:3,med:[],idn:"",rem:[],screen:{},qo:0,set:{work:25,brk:5}});
-const BK=KEY+"_auto",SV=53;
+const BK=KEY+"_auto",SV=54;
 function autoBk(raw){try{if(!raw||raw.length<20)return;const d=dk();let a=[];try{a=JSON.parse(localStorage.getItem(BK)||"[]")}catch(e){}
  if(a.length&&a[0].d===d)return;a.unshift({d,s:raw});a=a.slice(0,raw.length>700000?3:7);
  while(a.length){try{localStorage.setItem(BK,JSON.stringify(a));break}catch(e){a.pop()}}}catch(e){}}
 let S;{const raw=localStorage.getItem(KEY);autoBk(raw);
  try{S=Object.assign(DEF(),JSON.parse(raw||"{}"))}catch(e){S=DEF();if(raw){try{localStorage.setItem(KEY+"_corrompido",raw)}catch(e2){}}}
  if(raw&&(S.sv||0)<SV){try{if(!localStorage.getItem(KEY+"_pre"+SV))localStorage.setItem(KEY+"_pre"+SV,raw)}catch(e){}}
- S.sv=SV}
+ if(!S.repStart)S.repStart=dk();S.sv=SV}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let view="hoje",T={mode:"work",len:S.set.work*60,left:S.set.work*60,run:false,end:0,dist:0,away:false},wl=null;
 const val=id=>($(id)||{}).value?$(id).value.trim():"";
@@ -319,21 +329,42 @@ function score(){const p=[S.prio.done?1:0],t=S.tasks.filter(x=>!x.done||x.dd===d
 const QU=["O progresso é feito de dias comuns em que fizeste o que disseste.","Não precisas de vontade. Precisas de começar durante cinco minutos.","Disciplina é escolher o que queres mais em vez do que queres agora.","Um dia mau não apaga uma semana boa. Desistir apaga.","Faz primeiro a coisa difícil. O resto fica leve.","O foco não é fazer mais. É fazer menos, melhor.","Quem se compromete todos os dias não depende da motivação.","Pequenos passos repetidos vencem grandes planos adiados.","A distração é confortável. O objetivo é que dá orgulho.","Começa mal, mas começa.","O teu norte não muda por haver nevoeiro. Continua a andar.","Hoje decides como vai ser o teu amanhã."];
 const MC={1:["Mau","#e5484d"],2:["Assim-assim","#f5c542"],3:["Ótimo","#30c06b"]};
 let cm=new Date(),sd=dk(),anim=true;
+const RH=22,RM=30,closed=d=>!!(S.diary[d]&&S.diary[d].closed),repDue=()=>{const n=new Date();return (n.getHours()*60+n.getMinutes())>=RH*60+RM&&!closed(dk())};
+function rollDay(){const p=S.prio;if(p&&p.text&&p.date&&p.date<dk()&&!p.done&&!p.moved){S.tasks.push({id:Date.now(),t:p.text,done:false,pnc:p.date});p.moved=1;save()}}
+let RS="";setInterval(()=>{const k=dk()+"|"+repDue();if(RS&&k!==RS){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA/.test(a.tagName)&&view!=="fecho"))render()}RS=k},20000);
 const okF=()=>["a","r1","r2","r3","d"].every(k=>(S.first[k]||"").trim());
 const gp=()=>{let n=0,ok=0;for(let o=0;o<28;o++){if(dscore(dk(-o))>=50){n++;if(o<7)ok++}}const gd=S.goals.filter(g=>g.fin&&g.fin>=dk(-27)).length;let w=Math.min(1,(n+2*gd)/28);if(ok<5)w=Math.min(w,.6);return w};
 let curH=212;
 function theme(){const H={foco:0,habitos:140,obj:322,dia:28,treino:120,medita:212},t=(H[view]!=null)?H[view]:212+173*gp();curH+=((t-curH)%360+540)%360-180;const r=document.documentElement;r.style.setProperty("--h",curH);{const hh=((t%360)+360)%360;r.style.setProperty("--bt",hh>=22&&hh<=200?"#0d1a24":"#fff")}r.style.setProperty("--bk",view==="foco"?"130deg":"-60deg");r.style.setProperty("--dl",view==="habitos"?-14:0);r.dataset.m=S.light?"light":"dark";r.dataset.v=view}
 function mood(d){const r=S.diary[d]||{};return `<div class="card glass"><h2>Como foi o dia ${d===dk()?"de hoje":d}?</h2><div class="row">${[1,2,3].map(n=>`<button class="btn" style="flex:1;padding:12px 4px;background:${r.m===n?MC[n][1]:"var(--f1)"};color:${r.m===n?"#000":"var(--t)"}" data-a="mood" data-i="${n}" data-j="${d}">${MC[n][0]}</button>`).join("")}</div><textarea style="margin-top:10px" data-c="note" data-d="${d}" rows="2" placeholder="Uma linha sobre o dia">${esc(r.n||"")}</textarea></div>`}
+const RD=()=>{if(!S.rd||S.rd.d!==dk())S.rd={d:dk(),m:0,did:"",why:"",tom:[]};return S.rd},needWhy=()=>!!(S.prio.text&&!S.prio.done&&S.prio.date===dk()),
+ rdOK=()=>{const r=RD();return !!(r.m&&r.did.trim()&&(!needWhy()||r.why.trim()))};
+function vFecho(){const r=RD(),L=repLines().filter(t=>!/^Pontuação|^O dia foi|^Para amanhã|^Porque não/.test(t));
+ return `<div class="ov fecho"><h2>${fmtD(dk())}</h2><h1>Fecha o dia.</h1><p class="sub">A app volta a abrir quando terminares.</p>
+ <div class="card glass"><h2>O teu dia em números</h2>${L.map(t=>`<div class="sub" style="margin:6px 0;font-size:14px;color:var(--t)">${esc(t)}</div>`).join("")}</div>
+ <div class="card glass"><h2>1. Como foi o dia?</h2><div class="row">${[1,2,3].map(n=>`<button class="btn" style="flex:1;padding:12px 4px;white-space:nowrap;font-size:14px;background:${r.m===n?MC[n][1]:"var(--f1)"};color:${r.m===n?"#000":"var(--t)"}" data-a="rdm" data-i="${n}">${MC[n][0]}</button>`).join("")}</div></div>
+ <div class="card glass"><h2>2. O que fizeste hoje?</h2><textarea data-c="rd" data-k="did" rows="3" placeholder="Escreve sem filtros.">${esc(r.did)}</textarea></div>
+ ${needWhy()?`<div class="card glass"><h2>Porque não cumpriste a prioridade?</h2><div class="sub" style="margin:0 0 10px;font-size:13px">${esc(S.prio.text)}</div><textarea data-c="rd" data-k="why" rows="2" placeholder="Sê honesto contigo.">${esc(r.why)}</textarea></div>`:""}
+ <div class="card glass"><h2>3. O que tens de fazer amanhã?</h2>${r.tom.map((t,i)=>`<div class="it"><span class="sp">${esc(t)}</span><button class="x" data-a="rdx" data-i="${i}">×</button></div>`).join("")}<div class="row" style="margin-top:8px"><input id="rdt" data-e="rdt" placeholder="Vai direto para as tarefas"><button class="btn" data-a="rdt">+</button></div></div>
+ <button id="rdb" class="btn ${rdOK()?"go":""}" ${rdOK()?"":"disabled"} style="width:100%;margin:4px 0 30px" data-a="rdok">Fechar o dia</button></div>`}
+function dayView(d){const r=S.diary[d]||{},T=(h,x)=>`<div class="sub" style="margin:12px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase">${h}</div><div style="line-height:1.4">${x}</div>`;
+ let b;
+ if(r.closed)b=`${T("Como foi",`<span class="mch" style="background:${MC[r.m][1]}">${MC[r.m][0]}</span>`)}${T("O que fiz",esc(r.did||r.n||""))}${r.pr&&r.pr.t?T("Prioridade",esc(r.pr.t)+(r.pr.done?" · cumprida":" · não cumprida")):""}${r.why?T("Porque não cumpri",esc(r.why)):""}${r.tom&&r.tom.length?T("Para amanhã",r.tom.map(esc).join("<br>")):""}`;
+ else if(r.m)b=`${T("Como foi",`<span class="mch" style="background:${MC[r.m][1]}">${MC[r.m][0]}</span>`)}${r.n?T("Nota",esc(r.n)):""}`;
+ else if(d===dk())b=`<div class="sub" style="margin:0">O relatório do dia abre às 22h30. É lá que este dia fica escrito.</div>`;
+ else if(d>=(S.repStart||"9"))b=`<div class="sub" style="margin:0">Dia não fechado. Não houve relatório.</div>`;
+ else b=`<div class="sub" style="margin:0">Sem registo.</div>`;
+ return `<div class="card glass"><h2>${d===dk()?"Hoje":fmtD(d)}</h2>${b}</div>`}
 function vDia(){
  const y=cm.getFullYear(),mo=cm.getMonth(),fi=(new Date(y,mo,1).getDay()+6)%7,n=new Date(y,mo+1,0).getDate(),pd=x=>String(x).padStart(2,"0");
  let c="";for(let i=0;i<fi;i++)c+="<i></i>";
- for(let d=1;d<=n;d++){const k=y+"-"+pd(mo+1)+"-"+pd(d),r=S.diary[k]&&S.diary[k].m?S.diary[k]:null,f=k>dk();c+=`<button data-a="sel" data-i="${k}" ${f?"disabled":""} style="aspect-ratio:1;border-radius:12px;font-size:14px;color:${r?"#000":"var(--t)"};background:${r?MC[r.m][1]:"var(--f1)"};opacity:${f?.3:1};outline:${k===sd?"2px solid var(--t)":k===dk()?"1px solid var(--o)":"0"}">${d}</button>`}
- return `<h1>Diário</h1><p class="sub">Cada dia tem uma cor. Não deixes buracos.</p><div class="tile to" style="cursor:default"><h3>frase<br><span>do dia</span></h3><p style="margin:14px 0 0;font-family:'Courier New',monospace;font-size:13px;line-height:1.5;opacity:.85">${QU[(new Date().getDate()+new Date().getMonth()*3+S.qo)%QU.length]}</p></div>
+ for(let d=1;d<=n;d++){const k=y+"-"+pd(mo+1)+"-"+pd(d),r=S.diary[k]&&S.diary[k].m?S.diary[k]:null,f=k>dk(),gz=!r&&!f&&k<dk()&&k>=(S.repStart||"9");c+=`<button data-a="sel" data-i="${k}" ${f?"disabled":""} style="aspect-ratio:1;border-radius:12px;font-size:14px;color:${r?"#000":"var(--t)"};background:${r?MC[r.m][1]:gz?"rgba(140,140,150,.35)":"var(--f1)"};opacity:${f?.3:1};outline:${k===sd?"2px solid var(--t)":k===dk()?"1px solid var(--o)":"0"}">${d}</button>`}
+ return `<h1>Diário</h1><p class="sub">Cada dia tem uma cor. Escreve-se no relatório das 22h30.</p><div class="tile to" style="cursor:default"><h3>frase<br><span>do dia</span></h3><p style="margin:14px 0 0;font-family:'Courier New',monospace;font-size:13px;line-height:1.5;opacity:.85">${QU[(new Date().getDate()+new Date().getMonth()*3+S.qo)%QU.length]}</p></div>
  <div class="card glass"><div class="row"><button class="ic" data-a="mprev">‹</button><b class="sp" style="text-align:center;text-transform:capitalize">${cm.toLocaleDateString("pt-PT",{month:"long",year:"numeric"})}</b><button class="ic" data-a="mnext">›</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;text-align:center;color:var(--m);font-size:12px">${"STQQSSD".split("").map(l=>`<span>${l}</span>`).join("")}${c}</div></div>
- ${mood(sd)}${vEcra()}`}
+ ${dayView(sd)}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
 const AP=()=>{if(!isApk())return null;return _ap||(_ap=Capacitor.registerPlugin("Apps"))};
-const VER="v53";let DG="",awaitUse=false;
+const VER="v54";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
@@ -591,15 +622,17 @@ function repLines(){const k=dk(),L=[],tk=S.tasks.filter(x=>x.dd===k),hb=S.habits
  L.push(md.length?"Meditação: "+md.reduce((a,x)=>a+x.m,0)+" minutos":"Sem meditação.");
  S.goals.filter(g=>g.fin===k).forEach(g=>L.push("Objetivo concluído: "+g.t));
  S.goals.filter(g=>!g.fin&&g.due===dk(-1)).forEach(g=>L.push("Objetivo perdido: "+g.t+". Podes tentar outra vez."));
+ if(dr&&dr.why)L.push("Porque não cumpri a prioridade: "+dr.why);
  if(dr&&dr.m)L.push("O dia foi "+MC[dr.m][0].toLowerCase()+(dr.n?": "+dr.n:"")+".");
+ if(dr&&dr.tom&&dr.tom.length)L.push("Para amanhã: "+dr.tom.join(", ")+".");
  if(scrTot()!=null)L.push("Tempo de ecrã: "+hm(scrTot())+".");
  L.push("Pontuação do dia: "+score()+"%.");return L}
 function vRel(){const L=repLines(),n=Math.min(rp,L.length);
- return `<button class="x" data-a="nav" data-i="hoje" style="padding:0">‹ Voltar</button><h1>Relatório do dia</h1><p class="sub">${new Date().getHours()<21?"Vai-se escrevendo ao longo do dia. Fecha às 21h.":"O teu dia, linha a linha."}</p>
+ return `<button class="x" data-a="nav" data-i="hoje" style="padding:0">‹ Voltar</button><h1>Relatório do dia</h1><p class="sub">${closed(dk())?"O teu dia, linha a linha.":"Vai-se escrevendo ao longo do dia. Fecha às 22h30."}</p>
  <div>${L.slice(0,n).map((t,i)=>`<div class="card glass" style="${i===n-1?"animation:in .5s both":""}">${esc(t)}</div>`).join("")}</div>
  ${n<L.length?`<p class="sub" style="text-align:center;margin-top:18px">Toca no ecrã para continuar</p>`:`<div class="card glass" style="text-align:center;font-size:19px;animation:in .6s both">${CL[new Date().getDate()%CL.length]}</div>`}`}
 function vPerfil(){return `<button class="x" data-a="nav" data-i="hoje" style="padding:0">‹ Voltar</button><h1>${esc(S.name)}</h1><p class="sub">Perfil e definições</p>
- <div class="card glass"><h2>Relatório do dia</h2><div class="sub" style="margin:0 0 12px">Vai-se escrevendo ao longo do dia.</div><button class="btn go" style="width:100%" data-a="rep">Abrir relatório de hoje</button></div>
+ <div class="card glass"><h2>Relatório do dia</h2><div class="sub" style="margin:0 0 12px">Vai-se escrevendo ao longo do dia. Fecha às 22h30.</div><button class="btn go" style="width:100%" data-a="rep">Abrir relatório de hoje</button></div>
  <div class="card glass"><h2>A minha história</h2><button class="btn g" style="width:100%" data-a="nav" data-i="noite">Reler</button></div>
  <div class="card glass"><h2>Nome</h2><input data-c="nm" value="${esc(S.name)}" placeholder="O teu nome"></div>
  <div class="card glass"><h2>Cópia de segurança</h2><div class="sub" style="margin:0 0 12px">Guarda tudo (tarefas, hábitos, objetivos, diário, treinos) num texto. Cola-o numa nota ou envia-o a ti próprio. Se mudares de telemóvel ou reinstalares a app, cola-o aqui para restaurar.</div><div class="row" style="margin-bottom:12px"><button class="btn go" style="flex:1" data-a="bkshare">Partilhar</button><button class="btn g" style="flex:1" data-a="bkcopy">Copiar</button></div><textarea id="bk" rows="3" placeholder="Cola aqui a cópia para restaurar"></textarea><button class="btn g" style="width:100%;margin-top:10px" data-a="bkimp">Restaurar cópia</button>${bkList()}</div>
@@ -642,22 +675,25 @@ function render0(){
  const m=PM,nv=$("#nv");
  if(!S.name){nv.style.display="none";m.innerHTML=`<div class="ov"><h1>Vamos começar.</h1><p class="sub">Como te chamas?</p><input id="in" data-e="name" placeholder="O teu nome"><button class="btn" data-a="name">Entrar</button></div>`;return}
  if(!S.first.f){nv.style.display="none";m.innerHTML=vNoite(true);return}
- if(S.prio.date!==dk()){nv.style.display="none";const y=S.prio.text&&!S.prio.done?`<div class="card"><h2>Ontem ficou por fazer</h2>${esc(S.prio.text)}</div>`:"";m.innerHTML=`<div class="ov"><h2>${dk()}</h2><h1>Qual é a única coisa que faria de hoje um dia ganho?</h1>${y}<input id="in" data-e="prio" placeholder="A minha prioridade de hoje" value="${esc(S.first.d&&!S.prio.text?S.first.d:"")}"><button class="btn" data-a="prio">Comprometer-me</button><p class="sub">Sem prioridade definida, o resto da app fica bloqueado.</p></div>`;return}
+ rollDay();RS=dk()+"|"+repDue();
+ if(S.prio.date!==dk()&&!repDue()){nv.style.display="none";const y=S.prio.text&&!S.prio.done?`<div class="card"><h2>Ficou por fazer</h2>${esc(S.prio.text)}<div class="sub" style="margin:6px 0 0;font-size:13px">Passou para as tarefas como prioridade não concluída.</div></div>`:"";m.innerHTML=`<div class="ov"><h2>${dk()}</h2><h1>Qual é a única coisa que faria de hoje um dia ganho?</h1>${y}<input id="in" data-e="prio" placeholder="A minha prioridade de hoje" value="${esc(S.first.d&&!S.prio.text?S.first.d:"")}"><button class="btn" data-a="prio">Comprometer-me</button><p class="sub">Sem prioridade definida, o resto da app fica bloqueado.</p></div>`;return}
+ if(repDue()&&view!=="rel"){nv.style.display="none";m.innerHTML=vFecho();return}
  nv.style.display="flex";
  const nd=nv.firstElementChild;if(!nd.dataset.b){nd.dataset.b=1;nd.innerHTML='<span id="nbub"></span>'+[["hoje","◉","Hoje"],["foco","◔","Foco"],["habitos","✓","Hábitos"],["obj","▲","Objetivos"],["dia","▦","Diário"]].map(([k,i,l])=>`<button data-a="nav" data-i="${k}"><b>${i}</b>${l}</button>`).join("")}
  nd.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.i===view));
  m.innerHTML=({hoje:vHoje,foco:vFoco,habitos:vHab,obj:vObj,dia:vDia,noite:vNoite,treino:vTreino,medita:vMed,perfil:vPerfil,rel:vRel})[view]();
  if(anim)window.scrollTo(0,0)}
 function vHoje(){
- const D=new Date(),h=D.getHours(),p=score(),C=2*Math.PI*36,ts=S.tasks.filter(x=>!x.done||x.dd===dk()),nx=S.tasks.find(x=>!x.done),pend=S.tasks.filter(x=>!x.done).length,hb=S.habits.filter(x=>x.days.includes(dk())).length,gn=S.goals.reduce((a,x)=>a+x.steps.length,0),gd=S.goals.reduce((a,x)=>a+x.steps.filter(z=>z.d).length,0),fm=focusMin(),fp=Math.min(100,fm*2),ms=S.habits.reduce((a,x)=>Math.max(a,streak(x)),0),
+ const D=new Date(),h=D.getHours(),p=score(),C=2*Math.PI*36,ts=S.tasks.filter(x=>!x.done||x.dd===dk()).sort((a,b)=>(b.pnc&&!b.done?1:0)-(a.pnc&&!a.done?1:0)),nx=S.tasks.find(x=>!x.done),pend=S.tasks.filter(x=>!x.done).length,hb=S.habits.filter(x=>x.days.includes(dk())).length,gn=S.goals.reduce((a,x)=>a+x.steps.length,0),gd=S.goals.reduce((a,x)=>a+x.steps.filter(z=>z.d).length,0),fm=focusMin(),fp=Math.min(100,fm*2),ms=S.habits.reduce((a,x)=>Math.max(a,streak(x)),0),
  qt=QU[(D.getDate()+D.getMonth()*3+S.qo)%QU.length],wd=(D.getDay()+6)%7,
  wk=[0,1,2,3,4,5,6].map(i=>{const o=i-wd,d=new Date();d.setDate(d.getDate()+o);const r=S.diary[dk(o)];return{k:dk(o),n:d.getDate(),t:o===0,c:r&&r.m?MC[r.m][1]:"rgba(255,255,255,.25)"}});
  const g=h<6?"Boa noite":h<13?"Bom dia":h<20?"Boa tarde":"Boa noite",ins=tip(),pg=[[p,"%","Pontuação de hoje",p],[fm," min","Foco de hoje",fp],[wkN()," / "+S.wgoal,"Treinos esta semana",Math.min(100,wkN()/S.wgoal*100)]];
  return `<div class="hdr"><div class="sp"><h1 style="margin:0;font-size:28px">${g}, ${esc(S.name.split(" ")[0])}</h1><div class="sub" style="margin:2px 0 0;font-size:13px;text-transform:capitalize">${D.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"})}</div></div><button class="npill" data-a="profile">${esc(S.name)}</button></div>
+ <div class="pri ${S.prio.done?"d":""}" data-k="prio"><button class="ck ${S.prio.done?"on":""}" data-a="pdone"></button><div class="sp"><small>PRIORIDADE DE HOJE</small><b>${esc(S.prio.text)}</b></div></div>
  <div><div class="sph ${pg[hp][3]>=52?"wet":""}" data-a="hp"><div class="liq"><canvas class="lq" width="360" height="360"></canvas>${(LV.c=pg[hp][3],"")}</div><div class="n">${pg[hp][0]}<small>${pg[hp][1]}</small></div><div class="c">${pg[hp][2]}</div></div></div>
  <div class="pgs">${[0,1,2].map(i=>`<i class="${i===hp?"on":""}"></i>`).join("")}</div>
  <div class="dc">${wk.map((d,i)=>`<button data-a="goday" data-i="${d.k}" class="${d.t?"t":""} ${d.k>dk()?"f":""}"><b>${d.k>dk()?"":dscore(d.k)+"%"}</b>${"STQQSSD"[i]}</button>`).join("")}</div>
- ${h>=21?`<button class="btn go" style="width:100%;margin-bottom:16px" data-a="rep">O relatório do teu dia está pronto</button>`:""}
+ ${closed(dk())?`<button class="btn g" style="width:100%;margin-bottom:16px" data-a="rep">Rever o relatório de hoje</button>`:""}
  <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:2px">
  <div style="flex:1;min-width:0"><div class="tile tb" data-a="nav" data-i="foco"><h3>foco<br><span>de hoje</span></h3><div class="row" style="margin-top:14px;gap:12px"><svg viewBox="0 0 80 80" style="width:62px;height:62px;flex:none"><circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="9"/><circle class="ar" cx="40" cy="40" r="32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="${fp} 100" transform="rotate(-90 40 40)" style="opacity:${fp>0?1:0}"/></svg><div><div class="big2" style="font-size:32px">${fm}</div><div style="font-size:12px;opacity:.6">minutos</div></div></div></div>
  <div class="tile tp" data-a="nav" data-i="obj" style="min-height:250px"><div class="big2">${gd}<small> / ${gn}</small></div><h3 style="margin-top:14px">passos<br><span>concluídos</span></h3><p style="margin:60px 0 0;font-size:12px;opacity:.75">Norte a aquecer: ${Math.round(gp()*100)}%</p></div></div>
@@ -668,13 +704,12 @@ function vHoje(){
  <div class="ins solo" data-a="nav" data-i="${ins[2]}"><span style="font-size:26px">✦</span><div class="sp"><small>${ins[0]}</small><b>${esc(ins[1])}</b></div><span style="font-size:22px">›</span></div>
  <div class="sheet">
  <h2 style="font-size:20px;text-transform:none;letter-spacing:0;color:var(--t);font-weight:600">Tarefas<span class="cnt">${ts.filter(x=>x.done).length}/${ts.length}</span></h2>
- <div class="tk"><div class="tc ${S.prio.done?"d":""}" data-k="prio"><div class="row"><button class="ck ${S.prio.done?"on":""}" data-a="pdone"></button><span class="sp"></span><small style="opacity:.55;font-size:11px;letter-spacing:.08em">PRIORIDADE</small></div><span style="font-size:15px;line-height:1.25">${esc(S.prio.text)}</span></div>${ts.map(x=>`<div class="tc ${x.done?"d":""}" data-k="t${x.id}"><div class="row"><button class="ck ${x.done?"on":""}" data-a="ttog" data-i="${x.id}"></button><span class="sp"></span><button class="x" data-a="tdel" data-i="${x.id}">×</button></div><span style="font-size:15px;line-height:1.25">${esc(x.t)}</span></div>`).join("")}${ts.length?"":'<div class="sub" style="margin:0">Sem tarefas. Adiciona a primeira.</div>'}</div>
+ <div class="tk">${ts.map(x=>`<div class="tc ${x.done?"d":""} ${x.pnc?"pn":""}" data-k="t${x.id}"><div class="row"><button class="ck ${x.done?"on":""}" data-a="ttog" data-i="${x.id}"></button><span class="sp"></span>${x.pnc?'<small class="pnl">PRIORIDADE NÃO CONCLUÍDA</small>':`<button class="x" data-a="tdel" data-i="${x.id}">×</button>`}</div><span style="font-size:15px;line-height:1.25">${esc(x.t)}</span></div>`).join("")}${ts.length?"":'<div class="sub" style="margin:0">Sem tarefas. Adiciona a primeira.</div>'}</div>
  <div class="row"><input id="in" data-e="tadd" placeholder="Nova tarefa"><button class="btn" data-a="tadd">+</button></div></div>
  <div class="card glass cr" data-a="nav" data-i="treino"><div class="row"><div class="sp"><h2 style="margin:0">Treino</h2><div style="margin-top:6px">${wkN()}/${S.wgoal} esta semana. ${S.work.some(w=>w.d===dk())?"Hoje feito.":"Hoje por fazer."}</div></div><span style="font-size:24px">›</span></div></div>
  <div class="card glass cg" data-a="nav" data-i="medita"><div class="row"><div class="sp"><h2 style="margin:0">Meditação</h2><div style="margin-top:6px">${S.med.filter(x=>x.d===dk()).length?"Hoje feita.":"Hoje por fazer."} ${S.med.filter(x=>wkDays().includes(x.d)).length} sessões esta semana.</div></div><span style="font-size:24px">›</span></div></div>
  
  
- ${h>=19?mood(dk()):""}
  ${remCard()}`}
 function vNoite(first){
  const n=S.first,ta=(k,ph,r)=>`<textarea data-c="night" data-k="${k}" rows="${r}" placeholder="${ph}">${esc(n[k]||"")}</textarea>`,cut=(k,l)=>`<div class="sub" style="margin:10px 0 4px">${l}</div><input data-c="night" data-k="${k}" value="${esc(n[k]||"")}">`;
@@ -699,11 +734,11 @@ function vHab(){
  ${L.map(h=>`<div class="card" data-k="h${h.id}"><div class="row"><button class="ck ${h.days.includes(dk())?"on":""}" data-a="htog" data-i="${h.id}"></button><div class="sp"><b>${esc(h.n)}</b><div class="sub" style="margin:0;font-size:13px">Sequência: ${streak(h)} dias seguidos</div></div><button class="x" data-a="hdel" data-i="${h.id}">×</button></div><div class="dots" style="margin-top:10px">${[6,5,4,3,2,1,0].map(o=>`<i class="${h.days.includes(dk(-o))?"on":""}"></i>`).join("")}</div></div>`).join("")}`}
 const gexp=g=>g.due&&g.due<dk()&&!g.fin;
 function vObj(){
- const hr=new Date().getHours(),L=S.goals.filter(g=>!g.fin||(g.fin===dk()&&hr<21)).sort((a,b)=>b.id-a.id);
+ const hr=new Date().getHours(),L=S.goals.filter(g=>!g.fin||(g.fin===dk()&&!closed(dk()))).sort((a,b)=>b.id-a.id);
  return `<h1>Objetivos</h1><p class="sub">Um objetivo sem passos é só um desejo.</p>
  <div class="card"><h2>Novo objetivo</h2><input id="in" placeholder="O que queres alcançar?"><button class="pk" data-a="pdate" style="width:100%;margin:8px 0">${PK.date?fmtD(PK.date):"Prazo (opcional)"}</button><button class="btn" style="width:100%" data-a="gadd">Criar objetivo</button></div>
  ${L.map(g=>{const ex=gexp(g),dn=!!g.fin,d=g.steps.filter(x=>x.d).length,p=g.steps.length?Math.round(d/g.steps.length*100):0,dl=g.due?Math.ceil((new Date(g.due)-new Date(dk()))/864e5):null;
- return `<div class="card glass${ex?" gx":""}" data-k="g${g.id}" style="${dn?"filter:grayscale(1);opacity:.55":ex?"filter:grayscale(1)":""}"><div class="row"><b class="sp" style="font-size:18px">${esc(g.t)}</b><button class="x" data-a="gdel" data-i="${g.id}">×</button></div><div class="sub" style="margin:2px 0 10px;font-size:13px">${dn?"Concluído. Sai da lista no relatório das 21h.":ex?"Prazo terminado. Objetivo indisponível.":p+"% concluído"+(dl!==null?" · "+dl+" dias restantes":"")}</div>
+ return `<div class="card glass${ex?" gx":""}" data-k="g${g.id}" style="${dn?"filter:grayscale(1);opacity:.55":ex?"filter:grayscale(1)":""}"><div class="row"><b class="sp" style="font-size:18px">${esc(g.t)}</b><button class="x" data-a="gdel" data-i="${g.id}">×</button></div><div class="sub" style="margin:2px 0 10px;font-size:13px">${dn?"Concluído. Sai da lista quando fechares o dia.":ex?"Prazo terminado. Objetivo indisponível.":p+"% concluído"+(dl!==null?" · "+dl+" dias restantes":"")}</div>
  ${dn?`<div class="bar"><i style="width:100%"></i></div>`:ex?`<button class="btn" style="width:100%" data-a="gretry" data-i="${g.id}">Tentar outra vez</button>`:`<div class="bar"><i style="width:${p}%"></i></div><div style="margin-top:8px">${g.steps.map((x,j)=>`<div class="it" data-k="s${g.id}-${j}"><button class="ck ${x.d?"on":""}" data-a="stog" data-i="${g.id}" data-j="${j}"></button><span class="sp ${x.d?"done":""}">${esc(x.t)}</span></div>`).join("")}</div><div class="row" style="margin-top:8px"><input id="s${g.id}" data-e="sadd" data-i="${g.id}" placeholder="Próximo passo"><button class="btn" data-a="sadd" data-i="${g.id}">+</button></div>`}</div>`}).join("")}`}
 function act(a,i,j){
  const id=Number(i);if(((a==="nav"&&i!==view)||a==="goday")&&busy()){confirmLeave(()=>{cancelSess();act(a,i,j)});return}anim=["nav","goday","name","prio","nclose","rep"].includes(a);
@@ -748,6 +783,11 @@ function act(a,i,j){
  case"ptime":pick("time",PK.time,v=>{PK.time=v;render()});return
  case"pdate":pick("date",PK.date,v=>{PK.date=v;render()});return
  case"rep":rp=1;view="rel";loadApps();break;
+ case"rdm":RD().m=id;break;
+ case"rdt":{const v=val("#rdt");if(!v)return;RD().tom.push(v);break}
+ case"rdx":RD().tom.splice(id,1);break;
+ case"rdok":{if(!rdOK())return;const r=RD(),d=dk();S.diary[d]=Object.assign(S.diary[d]||{},{m:r.m,n:r.did.trim(),did:r.did.trim(),why:needWhy()?r.why.trim():"",tom:r.tom.slice(),pr:{t:S.prio.text||"",done:!!S.prio.done},sc:score(),closed:1,at:Date.now()});
+  r.tom.forEach((t,q)=>S.tasks.push({id:Date.now()+q,t,done:false,from:d}));S.rd=null;rp=1;anim=true;view="rel";loadApps();break}
  case"rnext":rp=Math.min(rp+1,repLines().length);setTimeout(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"}),60);break;
  case"mode":S.light=id===1;break;
  case"gretry":{const g=S.goals.find(x=>x.id===id);g.due=dk(7);break}
@@ -782,7 +822,7 @@ document.addEventListener("click",e=>{const mn=e.target.closest("nav div.mini");
  fin=a==="stog"&&(()=>{const g=S.goals.find(x=>x.id===Number(i));return !!g&&!g.steps[Number(j)].d&&g.steps.every((z,q)=>z.d||q===Number(j))})();
  if(["tdel","hdel","gdel","wdel","rdel"].includes(a)){const t=b.closest("[data-k],.tc,.it");if(t){t.classList.add("leave");setTimeout(()=>{run();t.classList.remove("leave")},300);return}}run()});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.e)act(e.target.dataset.e,e.target.dataset.i)});
-document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.c==="night"){S.first[t.dataset.k]=t.value;save();const b=$("#nb");if(b){const ok=okF();b.disabled=!ok;b.classList.toggle("go",ok)}}});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.c==="rd"){RD()[t.dataset.k]=t.value;save();const b=$("#rdb");if(b){const ok=rdOK();b.disabled=!ok;b.classList.toggle("go",ok)}return}if(t.dataset&&t.dataset.c==="night"){S.first[t.dataset.k]=t.value;save();const b=$("#nb");if(b){const ok=okF();b.disabled=!ok;b.classList.toggle("go",ok)}}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&view==="dia")loadApps()});
 document.addEventListener("change",e=>{const t=e.target,c=t.dataset&&t.dataset.c;if(!c)return;if(c==="nm"){if(t.value.trim())S.name=t.value.trim();save();render();return}if(c==="aq"){aq=t.value;render();return}if(c==="note"){const d=t.dataset.d||dk();S.diary[d]=Object.assign(S.diary[d]||{},{n:t.value})}else if(c==="night"){S.first[t.dataset.k]=t.value}else if(c==="id")S.idn=t.value;save()});
 const TABS=["hoje","foco","habitos","obj","dia"];let sx=0,sy=0,sOK=false;
