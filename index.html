@@ -645,7 +645,7 @@ html[data-m="light"] .scb{background:linear-gradient(160deg,rgba(255,255,255,.75
 .scr{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
 .scr small{font-size:var(--fs-l);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
 .scn{font-size:40px;font-weight:200;line-height:1;letter-spacing:-.03em;color:var(--tx)}.scn em{font-style:normal;font-size:16px;color:var(--mu);margin-left:2px}
-.lbar{height:34px;border-radius:999px;background:rgba(236,248,240,.08);border:1px solid rgba(236,248,240,.1);overflow:hidden;position:relative}
+.lbar{height:30px;border-radius:999px;background:rgba(236,248,240,.08);border:1px solid rgba(236,248,240,.1);overflow:hidden;position:relative}
 html[data-m="light"] .lbar{background:rgba(22,32,27,.06);border-color:rgba(22,32,27,.06)}
 .lbar i{position:absolute;left:0;top:0;bottom:0;display:block;background:linear-gradient(180deg,color-mix(in srgb,var(--lc) 100%,#fff 0%),color-mix(in srgb,var(--lc) 80%,#000));border-radius:999px 0 0 999px;transition:width .9s cubic-bezier(.3,.8,.3,1)}
 .lbar i::after{content:"";position:absolute;left:10%;right:14px;top:5px;height:6px;border-radius:6px;background:rgba(255,255,255,.35)}
@@ -663,6 +663,7 @@ html[data-m="light"] body nav button.on{color:#fff!important}
 html body #m{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
 html body.kb #m{padding-bottom:48vh!important}
 html body .dc{margin-bottom:16px!important}
+.lqb{display:block;width:100%;height:100%}
 </style></head><body>
 <div id="toast"></div><div id="m"></div>
 <nav id="nv"><div></div></nav>
@@ -800,7 +801,7 @@ function vDia(){
  ${dayView(sd)}${chart30()}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
 const AP=()=>{if(!isApk())return null;return _ap||(_ap=PLG("Apps"))};
-const VER="v72";let DG="",awaitUse=false;
+const VER="v73";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
@@ -871,7 +872,23 @@ function tip(){const h=new Date().getHours(),nw=S.work.some(w=>w.d===dk()),pe=S.
  return["Bom trabalho","Hoje cumpriste o essencial. Regista o dia no diário.","dia"]}
 const LQ={on:false,cur:0,t:0,tilt:0,tv:0,tgt:0,b:[]};
 function fade(t){t.style.setProperty("--mt",t.scrollTop>1?"16px":"0px");t.style.setProperty("--mb",t.scrollTop+t.clientHeight<t.scrollHeight-1?"16px":"0px")}
-function liqStart(){if(!LQ.on){LQ.on=true;requestAnimationFrame(liqLoop)}}
+const LB={p:0,cur:0,on:false};
+function lbStart(){if(!LB.on){LB.on=true;requestAnimationFrame(lbLoop)}}
+function lbLoop(ts){const c=document.querySelector(".lqb");if(!c){LB.on=false;return}
+ if(document.hidden){requestAnimationFrame(lbLoop);return}
+ const r=c.getBoundingClientRect(),dp=Math.min(2,window.devicePixelRatio||1),W=Math.round(r.width*dp),H=Math.round(r.height*dp);if(!W||!H){requestAnimationFrame(lbLoop);return}
+ if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ const x=c.getContext("2d"),t=ts/1000;LB.cur+=(LB.p-LB.cur)*.05;
+ const p=LB.cur,hue=p<40?[357,78,72]:p<70?[262,55,82]:[86,58,77],C=(dl,a)=>`hsla(${hue[0]},${hue[1]}%,${Math.max(0,Math.min(100,hue[2]+dl))}%,${a})`;
+ x.clearRect(0,0,W,H);x.save();x.beginPath();const R=H/2;x.moveTo(R,0);x.arcTo(W,0,W,H,R);x.arcTo(W,H,0,H,R);x.arcTo(0,H,0,0,R);x.arcTo(0,0,W,0,R);x.closePath();x.clip();
+ const xe=Math.max(H*.6,W*p/100),edge=y=>xe+Math.sin(t*1.1+y/H*2.2)*2.2*dp+Math.sin(t*.63-y/H*3.1)*1.4*dp-Math.pow((y-H/2)/(H/2),2)*3*dp;
+ x.beginPath();x.moveTo(0,0);for(let y=0;y<=H;y+=2)x.lineTo(edge(y),y);x.lineTo(0,H);x.closePath();
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,C(8,1));g.addColorStop(.45,C(0,1));g.addColorStop(1,C(-16,1));x.fillStyle=g;x.fill();
+ const s2=x.createLinearGradient(0,0,xe,0);s2.addColorStop(0,"rgba(255,255,255,0)");s2.addColorStop(.85,"rgba(255,255,255,.0)");s2.addColorStop(1,"rgba(255,255,255,.22)");x.fillStyle=s2;x.fill();
+ x.beginPath();for(let y=0;y<=H;y+=2){const ex=edge(y);y?x.lineTo(ex,y):x.moveTo(ex,y)}x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=1.2*dp;x.stroke();
+ const hl=x.createLinearGradient(0,H*.12,0,H*.42);hl.addColorStop(0,"rgba(255,255,255,.38)");hl.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=hl;x.beginPath();const hw=Math.max(0,xe-R*1.4);if(hw>4){x.roundRect?x.roundRect(R*.7,H*.16,hw,H*.2,H*.1):x.rect(R*.7,H*.16,hw,H*.2);x.fill()}
+ x.restore();setTimeout(()=>requestAnimationFrame(lbLoop),28)}
+function liqStart(){lbStart();if(!LQ.on){LQ.on=true;requestAnimationFrame(liqLoop)}}
 function liqLoop(){const c=document.querySelector(".lq");if(!c){LQ.on=false;return}
  const x=c.getContext&&c.getContext("2d");if(!x){requestAnimationFrame(liqLoop);return}
  const W=c.width,H=c.height,R=W/2+1,t=1.3;LQ.cur+=(LV.c-LQ.cur)*.06;if(Math.abs(LV.c-LQ.cur)<.05)LQ.cur=LV.c;LQ.tv=0;LQ.tilt=0;
@@ -1145,7 +1162,7 @@ function vHoje(){
  const g=h<6?"Boa noite":h<13?"Bom dia":h<20?"Boa tarde":"Boa noite",ins=tip(),pg=[[p,"%","Pontuação de hoje",p],[fm," min","Foco de hoje",fp],[wkN()," / "+S.wgoal,"Treinos esta semana",Math.min(100,wkN()/S.wgoal*100)]];
  return `<div class="hdr"><div class="sp"><h1 style="margin:0;font-size:28px"><span class="ac">${g},</span> ${esc(S.name.split(" ")[0])}</h1><div class="sub" style="margin:2px 0 0;font-size:13px;text-transform:capitalize">${D.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"})}</div></div><button class="npill" data-a="profile">${esc(S.name)}</button></div>
  <div class="pri ${S.prio.done?"d":""}" data-k="prio"><button class="ck ${S.prio.done?"on":""}" data-a="pdone"></button><div class="sp"><small>PRIORIDADE DE HOJE</small><b>${esc(S.prio.text)}</b>${wkFocus()?`<small style="margin-top:6px;letter-spacing:0;font-size:12px">Semana: ${esc(wkFocus())}</small>`:""}</div></div>
- <div class="scb" data-a="nav" data-i="dia"><div class="scr"><small>Pontuação de hoje</small><b class="scn">${p}<em>%</em></b></div><div class="lbar"><i style="width:${Math.max(4,p)}%;--lc:${p<40?"#ee7a7f":p<70?"#d9cdf0":"#cfe8a3"}"><svg class="wv" viewBox="0 0 8 40" preserveAspectRatio="none"><path d="M0 0Q7 5 0 10Q7 15 0 20Q7 25 0 30Q7 35 0 40Z"/></svg></i></div></div>
+ <div class="scb" data-a="nav" data-i="dia"><div class="scr"><small>Pontuação de hoje</small><b class="scn">${p}<em>%</em></b></div><div class="lbar"><canvas class="lqb"></canvas>${(LB.p=p,"")}</div></div>
  <div class="dc">${wk.map((d,i)=>`<button data-a="goday" data-i="${d.k}" class="${d.t?"t":""} ${d.k>dk()?"f":""}" style="--wc:${d.k>dk()?"transparent":(v=>v<40?"#ee7a7f":v<70?"#d9cdf0":"#cfe8a3")(dscore(d.k))}"><b>${d.k>dk()?"":dscore(d.k)+"%"}</b>${"STQQSSD"[i]}</button>`).join("")}</div>
  ${closed(dk())?`<button class="btn g" style="width:100%;margin-bottom:16px" data-a="rep">Rever o relatório de hoje</button>`:""}
  <div class="kg">

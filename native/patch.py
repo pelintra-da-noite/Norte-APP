@@ -24,6 +24,12 @@ comp = ('        <receiver android:name=".AlarmReceiver" android:exported="false
         '            android:excludeFromRecents="true" android:launchMode="singleInstance" android:taskAffinity=""\n'
         '            android:theme="@style/AppTheme.NoActionBar" />\n')
 s = s.replace('</application>', comp + '    </application>\n' + perm, 1)
+# A Norte não usa Bluetooth nem Wi-Fi próximo: garantir que nenhuma biblioteca junta essas permissões.
+if 'xmlns:tools=' not in s:
+    s = s.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
+rm = ''.join('    <uses-permission android:name="android.permission.%s" tools:node="remove" />\n' % n for n in
+    ('BLUETOOTH_SCAN', 'BLUETOOTH_CONNECT', 'BLUETOOTH_ADVERTISE', 'NEARBY_WIFI_DEVICES'))
+s = s.replace('    </application>\n', '    </application>\n' + rm, 1)
 open(p, 'w', encoding='utf-8').write(s)
 print(s)
 
