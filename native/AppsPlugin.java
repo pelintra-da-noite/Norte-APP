@@ -36,6 +36,7 @@ public class AppsPlugin extends Plugin {
 
     static volatile boolean pauseScreenOff = false;
     static volatile long pauseAt = 0;
+    static volatile long focusEnd = 0;
 
     static final int FOCUS_NID = 4343;
 

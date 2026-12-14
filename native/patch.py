@@ -26,3 +26,49 @@ comp = ('        <receiver android:name=".AlarmReceiver" android:exported="false
 s = s.replace('</application>', comp + '    </application>\n' + perm, 1)
 open(p, 'w', encoding='utf-8').write(s)
 print(s)
+
+# --- widget do ecrã inicial
+import os
+r = 'android/app/src/main/res/'
+for d in ('layout', 'xml', 'drawable'):
+    os.makedirs(r + d, exist_ok=True)
+open(r + 'drawable/norte_widget_bg.xml', 'w', encoding='utf-8').write('''<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:startColor="#E6162A4A" android:endColor="#E60B1220" android:angle="315" />
+    <stroke android:width="1dp" android:color="#40FFFFFF" />
+    <corners android:radius="28dp" />
+</shape>
+''')
+open(r + 'layout/norte_widget.xml', 'w', encoding='utf-8').write('''<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nw_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="16dp" android:background="@drawable/norte_widget_bg">
+    <TextView android:id="@+id/nw_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="PRIORIDADE DE HOJE" android:textColor="#99FFFFFF" android:textSize="10sp" android:letterSpacing="0.08" />
+    <TextView android:id="@+id/nw_prio" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="4dp" android:text="Abre a Norte" android:textColor="#FFFFFFFF" android:textSize="16sp"
+        android:maxLines="3" android:ellipsize="end" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+        android:gravity="bottom">
+        <TextView android:id="@+id/nw_score" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="0%" android:textColor="#FFFFFFFF" android:textSize="30sp" android:fontFamily="sans-serif-light" />
+        <TextView android:id="@+id/nw_week" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:layout_marginStart="10dp" android:gravity="end" android:text="" android:textColor="#99FFFFFF"
+            android:textSize="11sp" android:maxLines="2" android:ellipsize="end" />
+    </LinearLayout>
+</LinearLayout>
+''')
+open(r + 'xml/norte_widget_info.xml', 'w', encoding='utf-8').write('''<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="180dp" android:minHeight="110dp" android:targetCellWidth="3" android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0"
+    android:initialLayout="@layout/norte_widget" android:widgetCategory="home_screen" />
+''')
+s = open(p, encoding='utf-8').read()
+s = s.replace('    </application>', '''        <receiver android:name=".NorteWidget" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/norte_widget_info" />
+        </receiver>
+    </application>''', 1)
+open(p, 'w', encoding='utf-8').write(s)
+print('widget ok')
