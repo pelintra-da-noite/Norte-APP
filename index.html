@@ -316,7 +316,7 @@ let S;{const raw=localStorage.getItem(KEY);autoBk(raw);
  try{S=Object.assign(DEF(),JSON.parse(raw||"{}"))}catch(e){S=DEF();if(raw){try{localStorage.setItem(KEY+"_corrompido",raw)}catch(e2){}}}
  if(raw&&(S.sv||0)<SV){try{if(!localStorage.getItem(KEY+"_pre"+SV))localStorage.setItem(KEY+"_pre"+SV,raw)}catch(e){}}
  if(!S.repStart)S.repStart=dk();S.sv=SV}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof schedSoon==="function")schedSoon()};
 let view="hoje",T={mode:"work",len:S.set.work*60,left:S.set.work*60,run:false,end:0,dist:0,away:false},wl=null;
 const val=id=>($(id)||{}).value?$(id).value.trim():"";
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",4500)}
@@ -364,7 +364,7 @@ function vDia(){
  ${dayView(sd)}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
 const AP=()=>{if(!isApk())return null;return _ap||(_ap=Capacitor.registerPlugin("Apps"))};
-const VER="v54";let DG="",awaitUse=false;
+const VER="v55";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
@@ -465,9 +465,11 @@ function openProfile(){
  P.innerHTML=`<div class="pcard cl"><div class="prow"><div style="min-width:0"><div class="pbig" id="pn2" style="font-size:26px;text-align:left;overflow:hidden;text-overflow:ellipsis"></div><div class="sub" style="margin:2px 0 0;font-size:13px">Perfil e definições</div></div><button class="ic" id="px">×</button></div>
  <button class="prw" id="pr1"><span>Relatório do dia</span><i>›</i></button><button class="prw" id="pr2"><span>A minha história</span><i>›</i></button><button class="prw" id="pr3"><span>Cópia de segurança</span><i>›</i></button>
  <div class="psec"><h2>Aparência</h2><div class="chips" style="margin:0;justify-content:flex-start"><button class="chip" id="m0">Escuro</button><button class="chip" id="m1">Claro</button></div></div>
+ <div class="psec"><h2>Notificações automáticas</h2><div class="chips" style="margin:0;justify-content:flex-start"><button class="chip" id="n1">Ligadas</button><button class="chip" id="n0">Desligadas</button></div><div class="sub" style="margin:8px 0 0;font-size:12px">10h prioridade, ao longo do dia foco, meditação, treino e hábitos, 22h30 relatório. Só avisam o que ainda não fizeste.</div></div>
  <div class="psec"><h2>Nome</h2><input id="pnm" placeholder="O teu nome"></div></div>`;
  document.body.appendChild(P);
- const pn=P.querySelector("#pn2"),inp=P.querySelector("#pnm"),mk=()=>{P.querySelector("#m0").classList.toggle("on",!S.light);P.querySelector("#m1").classList.toggle("on",!!S.light);pn.textContent=S.name};
+ const pn=P.querySelector("#pn2"),inp=P.querySelector("#pnm"),mk=()=>{P.querySelector("#m0").classList.toggle("on",!S.light);P.querySelector("#m1").classList.toggle("on",!!S.light);P.querySelector("#n1").classList.toggle("on",!S.ntOff);P.querySelector("#n0").classList.toggle("on",!!S.ntOff);pn.textContent=S.name};
+ P.querySelector("#n1").onclick=()=>{S.ntOff=false;save();mk()};P.querySelector("#n0").onclick=()=>{S.ntOff=true;save();mk()};
  inp.value=S.name;mk();
  P.querySelector("#pr1").onclick=()=>close(()=>lv(()=>{rp=1;anim=true;view="rel";loadApps();render()}));
  P.querySelector("#pr3").onclick=()=>close(()=>lv(()=>{anim=true;view="perfil";render()}));
@@ -639,7 +641,19 @@ function vPerfil(){return `<button class="x" data-a="nav" data-i="hoje" style="p
  <p class="sub" style="font-size:12px;text-align:center;opacity:.7;margin:4px 0 0">Norte ${VER}</p>
  <div class="card glass"><h2>Aparência</h2><div class="chips" style="margin:0;justify-content:flex-start"><button class="chip ${S.light?"":"on"}" data-a="mode" data-i="0">Escuro</button><button class="chip ${S.light?"on":""}" data-a="mode" data-i="1">Claro</button></div></div>`}
 const isApk=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
-async function sched(){try{const L=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(!L)return;await L.requestPermissions();const p=await L.getPending();if(p.notifications.length)await L.cancel(p);if(S.rem.length)await L.schedule({notifications:S.rem.map((r,i)=>({id:i+1,title:"Norte",body:r.t,schedule:{on:{hour:+r.h.slice(0,2),minute:+r.h.slice(3)},allowWhileIdle:true}}))})}catch(e){}}
+const NT=[[10,0,"pr","Define a tua prioridade","Qual é a única coisa que faria de hoje um dia ganho?"],[13,0,"fo","Ainda não te focaste hoje","Uma sessão de 25 minutos chega para mudar o dia."],[17,0,"me","Hoje ainda não meditaste","Cinco minutos de respiração. Só isso."],[18,30,"tr","Ainda não treinaste hoje","Um circuito curto conta."],[20,0,"hb","Hábitos por fazer","Ainda vais a tempo de os marcar."],[RH,RM,"rl","Fecha o dia","O relatório do dia está à tua espera."]];
+function ntOK(k,d){if(d!==dk())return true;switch(k){case"pr":return S.prio.date!==d;case"fo":return !focusMin();case"me":return !S.med.some(x=>x.d===d);case"tr":return !S.work.some(w=>w.d===d);case"hb":return S.habits.some(h=>!h.days.includes(d));case"rl":return !closed(d)}return true}
+function ntList(){const L=S.rem.map((r,i)=>({id:i+1,title:"Norte",body:r.t,schedule:{on:{hour:+r.h.slice(0,2),minute:+r.h.slice(3)},allowWhileIdle:true}}));
+ if(S.ntOff)return L;const now=Date.now();
+ for(let o=0;o<7;o++){const d=dk(o);NT.forEach(([h,m,k,t,b],q)=>{const at=new Date(d+"T00:00:00");at.setHours(h,m,0,0);if(at.getTime()<=now+30000||!ntOK(k,d))return;L.push({id:1000+o*10+q,title:t,body:b,schedule:{at,allowWhileIdle:true}})})}
+ return L}
+let NS="",NQ=null;
+function schedSoon(){clearTimeout(NQ);NQ=setTimeout(sched,1500)}
+async function sched(force){try{const L=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(!L)return;
+ const list=ntList(),sig=JSON.stringify(list.map(n=>[n.id,n.body,n.schedule.at?+n.schedule.at:n.schedule.on]));if(sig===NS&&!force)return;
+ const pr=await L.requestPermissions();if(pr&&pr.display&&pr.display!=="granted")return;
+ const p=await L.getPending();if(p.notifications.length)await L.cancel({notifications:p.notifications.map(n=>({id:n.id}))});
+ if(list.length)await L.schedule({notifications:list});NS=sig}catch(e){}}
 function remCard(){return `<div class="card"><h2>Lembretes diários</h2>${S.rem.map(r=>`<div class="it"><b>${r.h}</b><span class="sp">${esc(r.t)}</span><button class="x" data-a="rdel" data-i="${r.id}">×</button></div>`).join("")}<div class="row" style="margin-top:10px"><button class="pk" data-a="ptime" style="flex:1">${PK.time}</button><input id="rx" data-e="radd" placeholder="Lembrete" style="flex:2"><button class="btn" data-a="radd">+</button></div><p class="sub" style="font-size:12px;margin:10px 0 0">${isApk()?"Notificações ativas.":"No navegador só avisam com a app aberta. Com o APK instalado avisam sempre."}</p></div>`}
 let lastN="";setInterval(()=>{const d=new Date(),k=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");S.rem.forEach(r=>{if(r.h===k&&lastN!==k+r.id){lastN=k+r.id;toast(r.t);try{if(!isApk()&&Notification.permission==="granted")new Notification("Norte",{body:r.t})}catch(e){}beep()}})},20000);
 const KEEP=["enter","pop","leave"];
@@ -803,8 +817,8 @@ function act(a,i,j){
  case"nclose":{const o=S.first;if(!okF()){toast("Preenche todos os campos para continuar.");return}if(!o.f)o.date=dk();o.f=1;toast("Sessão guardada. Podes voltar a ela quando quiseres.");view="hoje";break}
  case"eadd":{const a=val("#sa"),m=parseInt(val("#sm"));if(!a||!m)return;const t=S.screen[dk()]=S.screen[dk()]||{};t[a]=(t[a]||0)+m;break}
  case"edel":delete S.screen[dk()][i];break;
- case"radd":{const x=val("#rx");if(!x)return;S.rem.push({id:Date.now(),h:PK.time,t:x});try{Notification.requestPermission()}catch(e){}sched();break}
- case"rdel":S.rem=S.rem.filter(x=>x.id!==id);sched();break;
+ case"radd":{const x=val("#rx");if(!x)return;S.rem.push({id:Date.now(),h:PK.time,t:x});try{Notification.requestPermission()}catch(e){}sched(1);break}
+ case"rdel":S.rem=S.rem.filter(x=>x.id!==id);sched(1);break;
  case"tlen":S.set.work=id;T.len=T.left=id*60;break;
  case"tstart":T.end=Date.now()+T.left*1000;T.run=true;lock(true);break;
  case"tpause":{if(T.mode==="work"){if(pz()>=3){toast("Já usaste as 3 pausas de hoje.");return}S.pz={d:dk(),n:pz()+1}}T.left=Math.max(1,Math.ceil((T.end-Date.now())/1000));T.run=false;lock(false);break}
@@ -823,7 +837,8 @@ document.addEventListener("click",e=>{const mn=e.target.closest("nav div.mini");
  if(["tdel","hdel","gdel","wdel","rdel"].includes(a)){const t=b.closest("[data-k],.tc,.it");if(t){t.classList.add("leave");setTimeout(()=>{run();t.classList.remove("leave")},300);return}}run()});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.e)act(e.target.dataset.e,e.target.dataset.i)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.c==="rd"){RD()[t.dataset.k]=t.value;save();const b=$("#rdb");if(b){const ok=rdOK();b.disabled=!ok;b.classList.toggle("go",ok)}return}if(t.dataset&&t.dataset.c==="night"){S.first[t.dataset.k]=t.value;save();const b=$("#nb");if(b){const ok=okF();b.disabled=!ok;b.classList.toggle("go",ok)}}});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&view==="dia")loadApps()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)sched();if(!document.hidden&&view==="dia")loadApps()});
+setTimeout(sched,2500);
 document.addEventListener("change",e=>{const t=e.target,c=t.dataset&&t.dataset.c;if(!c)return;if(c==="nm"){if(t.value.trim())S.name=t.value.trim();save();render();return}if(c==="aq"){aq=t.value;render();return}if(c==="note"){const d=t.dataset.d||dk();S.diary[d]=Object.assign(S.diary[d]||{},{n:t.value})}else if(c==="night"){S.first[t.dataset.k]=t.value}else if(c==="id")S.idn=t.value;save()});
 const TABS=["hoje","foco","habitos","obj","dia"];let sx=0,sy=0,sOK=false;
 document.addEventListener("focusin",e=>{const t=e.target;if(t.matches&&t.matches("input,textarea")){document.body.classList.add("kb");setTimeout(()=>{try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}},320)}});
