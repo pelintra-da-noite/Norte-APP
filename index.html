@@ -639,6 +639,30 @@ html body .card,html body .sheet,html body .ins,html body .pri,html body .mst,ht
 html[data-m="light"] body .card,html[data-m="light"] body .sheet,html[data-m="light"] body .ins,html[data-m="light"] body .pri,html[data-m="light"] body .mst,html[data-m="light"] body .qt,html[data-m="light"] body .lgx,html[data-m="light"] body .pp,html[data-m="light"] body .tile,html[data-m="light"] body .card.glass{box-shadow:inset 0 1px 0 #fff!important}
 html body .sph{box-shadow:inset 0 2px 0 rgba(255,255,255,.12)!important}
 html body::before{will-change:auto!important}
+/* v72: pontuação numa barra com líquido (substitui a esfera) */
+.scb{background:linear-gradient(160deg,rgba(236,248,240,.11),rgba(236,248,240,.05));border:1px solid var(--line);border-radius:var(--r1);padding:16px 18px 18px;margin-bottom:16px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+html[data-m="light"] .scb{background:linear-gradient(160deg,rgba(255,255,255,.75),rgba(255,255,255,.5));box-shadow:inset 0 1px 0 #fff}
+.scr{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.scr small{font-size:var(--fs-l);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+.scn{font-size:40px;font-weight:200;line-height:1;letter-spacing:-.03em;color:var(--tx)}.scn em{font-style:normal;font-size:16px;color:var(--mu);margin-left:2px}
+.lbar{height:34px;border-radius:999px;background:rgba(236,248,240,.08);border:1px solid rgba(236,248,240,.1);overflow:hidden;position:relative}
+html[data-m="light"] .lbar{background:rgba(22,32,27,.06);border-color:rgba(22,32,27,.06)}
+.lbar i{position:absolute;left:0;top:0;bottom:0;display:block;background:linear-gradient(180deg,color-mix(in srgb,var(--lc) 100%,#fff 0%),color-mix(in srgb,var(--lc) 80%,#000));border-radius:999px 0 0 999px;transition:width .9s cubic-bezier(.3,.8,.3,1)}
+.lbar i::after{content:"";position:absolute;left:10%;right:14px;top:5px;height:6px;border-radius:6px;background:rgba(255,255,255,.35)}
+.wv{position:absolute;left:100%;top:0;width:8px;height:200%;fill:color-mix(in srgb,var(--lc) 90%,#000);animation:wv 2.6s linear infinite}
+@keyframes wv{to{transform:translateY(-50%)}}
+@media(prefers-reduced-motion:reduce){.wv{animation:none}}
+/* menu sempre legível */
+html body nav div{background:rgba(14,20,17,.62)!important;-webkit-backdrop-filter:blur(22px) saturate(1.4)!important;backdrop-filter:blur(22px) saturate(1.4)!important;border:1px solid rgba(236,248,240,.14)!important}
+html body nav button{color:rgba(236,244,238,.78)!important}
+html body nav button.on{color:var(--ink)!important}
+html[data-m="light"] body nav div{background:rgba(250,252,250,.8)!important;border-color:#fff!important}
+html[data-m="light"] body nav button{color:rgba(22,32,27,.72)!important}
+html[data-m="light"] body nav button.on{color:#fff!important}
+/* último cartão logo acima do menu */
+html body #m{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
+html body.kb #m{padding-bottom:48vh!important}
+html body .dc{margin-bottom:16px!important}
 </style></head><body>
 <div id="toast"></div><div id="m"></div>
 <nav id="nv"><div></div></nav>
@@ -655,13 +679,14 @@ let S;{const raw=localStorage.getItem(KEY);autoBk(raw);
  try{S=Object.assign(DEF(),JSON.parse(raw||"{}"))}catch(e){S=DEF();if(raw){try{localStorage.setItem(KEY+"_corrompido",raw)}catch(e2){}}}
  if(raw&&(S.sv||0)<SV){try{if(!localStorage.getItem(KEY+"_pre"+SV))localStorage.setItem(KEY+"_pre"+SV,raw)}catch(e){}}
  if(!S.repStart)S.repStart=dk();if(!Array.isArray(S.alarms))S.alarms=[];S.sv=SV}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof schedSoon==="function"){schedSoon();fState()}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{if(typeof schedSoon==="function"){schedSoon();fState()}}catch(e){logErr("save: "+e.message)}};
 let view="hoje",T={mode:"work",len:S.set.work*60,left:S.set.work*60,run:false,end:0,dist:0,away:false},wl=null;
 const val=id=>($(id)||{}).value?$(id).value.trim():"";
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",4500)}
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=720;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d+.2);o.start(a.currentTime+d);o.stop(a.currentTime+d+.22)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
 let wlW=false;
-const NP=()=>isApk()?(window._np||(window._np=Capacitor.registerPlugin("Norte"))):null;
+function PLG(n){try{const C=window.Capacitor;if(!C)return null;if(C.Plugins&&C.Plugins[n])return C.Plugins[n];if(typeof C.registerPlugin==="function")return C.registerPlugin(n)}catch(e){}return null}
+const NP=()=>isApk()?(window._np||(window._np=PLG("Norte"))):null;
 async function fileBk(manual){const P=NP();if(!P){if(manual)toast("Só funciona na app instalada.");return}
  try{const r=await P.saveFile({name:"norte-copia-"+dk()+".json",text:bkTxt()});S.fileBk=dk();save();if(manual){toast("Guardado em "+r.path);render()}}catch(e){if(manual)toast("Não consegui guardar: "+((e&&e.message)||e))}}
 const wkKey=(d=dk())=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
@@ -713,7 +738,7 @@ function vMes(){const M=prevYM(),st=mStats(M),nm=new Date(M+"-15T12:00:00").toLo
  <div class="card glass" style="text-align:center;font-size:18px">${st.avg>=60?"Um mês sólido. Mantém o ritmo.":st.avg>=35?"Houve progresso. Este mês, um pouco mais de consistência.":"Mês difícil. Começa pequeno: uma prioridade por dia, todos os dias."}</div>
  <button class="btn go" style="width:100%;margin:6px 0 30px" data-a="mesok">Começar ${new Date().toLocaleDateString("pt-PT",{month:"long"})}</button></div>`}
 const mesDue=()=>S.monthSeen!==ym(dk())&&S.repStart&&ym(S.repStart)<ym(dk())||(S.monthSeen!==ym(dk())&&Object.keys(S.diary).some(k=>ym(k)===prevYM()));
-const ALP=()=>isApk()?(window._al||(window._al=Capacitor.registerPlugin("Alarms"))):null,DW="STQQSSD",dow=i=>(i+1)%7+1;
+const ALP=()=>isApk()?(window._al||(window._al=PLG("Alarms"))):null,DW="STQQSSD",dow=i=>(i+1)%7+1;
 let AS=null,ANEW={t:"07:30"};
 async function alSync(){const P=ALP();if(!P)return;try{await P.sync({alarms:S.alarms.map(a=>({id:a.id,h:a.h,m:a.m,days:a.days.map(dow),label:a.label||"",sound:a.sound||"",on:!!a.on}))})}catch(e){toast("Não consegui agendar: "+((e&&e.message)||e))}}
 async function alLoad(){const P=ALP();if(!P)return;try{const r=await P.list();(r.alarms||[]).forEach(n=>{const a=S.alarms.find(x=>x.id===n.id);if(a&&a.on&&n.on===false)a.on=false});AS=await P.status();save();if(view==="alarmes")render()}catch(e){}}
@@ -774,8 +799,8 @@ function vDia(){
  <div class="card glass"><div class="row"><button class="ic" data-a="mprev">‹</button><b class="sp" style="text-align:center;text-transform:capitalize">${cm.toLocaleDateString("pt-PT",{month:"long",year:"numeric"})}</b><button class="ic" data-a="mnext">›</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;text-align:center;color:var(--m);font-size:12px">${"STQQSSD".split("").map(l=>`<span>${l}</span>`).join("")}${c}</div></div>
  ${dayView(sd)}${chart30()}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
-const AP=()=>{if(!isApk())return null;return _ap||(_ap=Capacitor.registerPlugin("Apps"))};
-const VER="v71";let DG="",awaitUse=false;
+const AP=()=>{if(!isApk())return null;return _ap||(_ap=PLG("Apps"))};
+const VER="v72";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
@@ -1120,8 +1145,7 @@ function vHoje(){
  const g=h<6?"Boa noite":h<13?"Bom dia":h<20?"Boa tarde":"Boa noite",ins=tip(),pg=[[p,"%","Pontuação de hoje",p],[fm," min","Foco de hoje",fp],[wkN()," / "+S.wgoal,"Treinos esta semana",Math.min(100,wkN()/S.wgoal*100)]];
  return `<div class="hdr"><div class="sp"><h1 style="margin:0;font-size:28px"><span class="ac">${g},</span> ${esc(S.name.split(" ")[0])}</h1><div class="sub" style="margin:2px 0 0;font-size:13px;text-transform:capitalize">${D.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"})}</div></div><button class="npill" data-a="profile">${esc(S.name)}</button></div>
  <div class="pri ${S.prio.done?"d":""}" data-k="prio"><button class="ck ${S.prio.done?"on":""}" data-a="pdone"></button><div class="sp"><small>PRIORIDADE DE HOJE</small><b>${esc(S.prio.text)}</b>${wkFocus()?`<small style="margin-top:6px;letter-spacing:0;font-size:12px">Semana: ${esc(wkFocus())}</small>`:""}</div></div>
- <div><div class="sph ${pg[hp][3]>=52?"wet":""} ${pg[hp][3]>=38?"lc":""} ${pg[hp][3]>=62?"ln":""}" data-a="hp"><div class="liq"><canvas class="lq" width="360" height="360"></canvas>${(LV.c=pg[hp][3],"")}</div><div class="n">${pg[hp][0]}<small>${pg[hp][1]}</small></div><div class="c">${pg[hp][2]}</div></div></div>
- <div class="pgs">${[0,1,2].map(i=>`<i class="${i===hp?"on":""}"></i>`).join("")}</div>
+ <div class="scb" data-a="nav" data-i="dia"><div class="scr"><small>Pontuação de hoje</small><b class="scn">${p}<em>%</em></b></div><div class="lbar"><i style="width:${Math.max(4,p)}%;--lc:${p<40?"#ee7a7f":p<70?"#d9cdf0":"#cfe8a3"}"><svg class="wv" viewBox="0 0 8 40" preserveAspectRatio="none"><path d="M0 0Q7 5 0 10Q7 15 0 20Q7 25 0 30Q7 35 0 40Z"/></svg></i></div></div>
  <div class="dc">${wk.map((d,i)=>`<button data-a="goday" data-i="${d.k}" class="${d.t?"t":""} ${d.k>dk()?"f":""}" style="--wc:${d.k>dk()?"transparent":(v=>v<40?"#ee7a7f":v<70?"#d9cdf0":"#cfe8a3")(dscore(d.k))}"><b>${d.k>dk()?"":dscore(d.k)+"%"}</b>${"STQQSSD"[i]}</button>`).join("")}</div>
  ${closed(dk())?`<button class="btn g" style="width:100%;margin-bottom:16px" data-a="rep">Rever o relatório de hoje</button>`:""}
  <div class="kg">
