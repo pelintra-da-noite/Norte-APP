@@ -339,6 +339,7 @@ const val=id=>($(id)||{}).value?$(id).value.trim():"";
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",4500)}
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=720;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d+.2);o.start(a.currentTime+d);o.stop(a.currentTime+d+.22)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
 let wlW=false;
+function fNote(on){const P=AP();if(!P||!P.focusShow)return;try{on?P.focusShow({end:T.end,title:T.mode==="work"?"Foco em curso":"Pausa"}):P.focusHide()}catch(e){}}
 async function focusBack(){let off=false;const P=AP();if(P&&P.lastPause){try{off=!!(await P.lastPause()).screenOff}catch(e){}}
  if(off){if(T.run)toast("O foco continuou com o ecrã bloqueado.");return}
  T.dist++;save();toast("Saíste da app durante o foco. Distrações nesta sessão: "+T.dist)}
@@ -419,7 +420,7 @@ function vDia(){
  ${dayView(sd)}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
 const AP=()=>{if(!isApk())return null;return _ap||(_ap=Capacitor.registerPlugin("Apps"))};
-const VER="v58";let DG="",awaitUse=false;
+const VER="v59";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
@@ -898,7 +899,7 @@ function act(a,i,j){
 function swap(){T.mode=T.mode==="work"?"brk":"work";T.len=T.left=(T.mode==="work"?S.set.work:S.set.brk)*60;T.dist=0}
 function finish(){T.run=false;lock(false);if(T.mode==="work"){S.sessions.push({d:dk(),m:Math.round(T.len/60),x:T.dist});toast("Sessão concluída. Mereces a pausa.")}else toast("Pausa terminada. Volta ao foco.");beep();swap();save();render()}
 setInterval(()=>{if(!T.run)return;T.left=Math.max(0,Math.ceil((T.end-Date.now())/1000));if(T.left<=0)return finish();const e=$("#tm");if(e){e.textContent=fmt(T.left);$("#pb").style.width=(100-T.left/T.len*100)+"%";const ob=$(".orb.bl");if(ob)ob.style.setProperty("--oh",ohue())}},250);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&isApk()&&(!acc||awaitUse)){const w=awaitUse;awaitUse=false;loadApps().then(()=>{if(w)toast(acc?"Acesso ativo. A ler o tempo de ecrã.":"Acesso ainda desativado. "+DG)})}if(document.hidden){if(T.run&&T.mode==="work")T.away=true}else{lock(wlW);if(T.away){T.away=false;focusBack()}}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&isApk()&&(!acc||awaitUse)){const w=awaitUse;awaitUse=false;loadApps().then(()=>{if(w)toast(acc?"Acesso ativo. A ler o tempo de ecrã.":"Acesso ainda desativado. "+DG)})}if(document.hidden){if(T.run&&T.mode==="work")T.away=true;fNote(T.run)}else{fNote(false);lock(wlW);if(T.away){T.away=false;focusBack()}}});
 document.addEventListener("click",e=>{const mn=e.target.closest("nav div.mini");if(mn){mn.classList.remove("mini");return}if(view==="rel"&&!e.target.closest('[data-a="nav"]')&&!e.target.closest("nav")){act("rnext");return}const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=b.dataset.i,j=b.dataset.j,ck=b.classList.contains("ck"),
  run=()=>{act(a,i,j);if(ck){const n=[...document.querySelectorAll(`[data-a="${a}"]`)].find(x=>x.dataset.i===i&&x.dataset.j===j);if(n)n.classList.add("pop")}},
  fin=a==="stog"&&(()=>{const g=S.goals.find(x=>x.id===Number(i));return !!g&&!g.steps[Number(j)].d&&g.steps.every((z,q)=>z.d||q===Number(j))})();

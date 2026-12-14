@@ -1,6 +1,11 @@
 package pt.alexandre.norte;
 
 import android.app.AppOpsManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import androidx.core.app.NotificationCompat;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
 import android.content.Context;
@@ -31,6 +36,55 @@ public class AppsPlugin extends Plugin {
 
     static volatile boolean pauseScreenOff = false;
     static volatile long pauseAt = 0;
+
+    static final int FOCUS_NID = 4343;
+
+    /** Notificação fixa com contagem decrescente, visível no ecrã bloqueado. */
+    @PluginMethod
+    public void focusShow(PluginCall call) {
+        try {
+            Context c = getContext();
+            long end = call.getLong("end", 0L);
+            String title = call.getString("title", "Foco");
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (android.os.Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel("norte_foco") == null) {
+                NotificationChannel ch = new NotificationChannel("norte_foco", "Foco em curso", NotificationManager.IMPORTANCE_LOW);
+                ch.setShowBadge(false);
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                nm.createNotificationChannel(ch);
+            }
+            Intent open = new Intent(c, MainActivity.class);
+            open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            PendingIntent pi = PendingIntent.getActivity(c, 43, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            NotificationCompat.Builder b = new NotificationCompat.Builder(c, "norte_foco")
+                    .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                    .setContentTitle(title)
+                    .setContentText("Norte")
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setSilent(true)
+                    .setShowWhen(true)
+                    .setWhen(end)
+                    .setUsesChronometer(true)
+                    .setChronometerCountDown(true)
+                    .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                    .setContentIntent(pi);
+            long left = end - System.currentTimeMillis();
+            if (left > 0) b.setTimeoutAfter(left);
+            nm.notify(FOCUS_NID, b.build());
+        } catch (Exception e) {}
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void focusHide(PluginCall call) {
+        try {
+            NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+            nm.cancel(FOCUS_NID);
+        } catch (Exception e) {}
+        call.resolve();
+    }
 
     @PluginMethod
     public void lastPause(PluginCall call) {
