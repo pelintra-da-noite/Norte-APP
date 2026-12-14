@@ -608,6 +608,15 @@ html body .pop{background:rgba(8,14,11,.55)!important}
 html body .pcard{background:linear-gradient(160deg,#2a3630,#1a231e)!important;border:1px solid var(--line)!important}
 html[data-m="light"] body .pcard{background:linear-gradient(160deg,#fff,#eef3ef)!important}
 html body #toast{background:#25302a!important}
+html body .sph .c,html body .sph.wet .c{display:inline-block;background:rgba(12,18,15,.55)!important;color:#f2f6f2!important;padding:5px 12px;border-radius:999px;font-weight:500;text-shadow:none!important;margin-top:6px}
+html body .sph .n,html body .sph.wet .n{color:#fff!important;text-shadow:0 2px 14px rgba(10,16,13,.45)!important}
+html[data-m="light"] body .sph .c,html[data-m="light"] body .sph.wet .c{background:rgba(255,255,255,.78)!important;color:#16201b!important}
+html[data-m="light"] body .sph .n,html[data-m="light"] body .sph.wet .n{color:#16201b!important;text-shadow:0 1px 10px rgba(255,255,255,.6)!important}
+html body .dc button b{display:flex!important;align-items:center!important;justify-content:center!important;aspect-ratio:1!important;height:auto!important;padding:0!important;line-height:1!important;text-align:center!important;width:100%!important;margin:0 0 6px!important}
+html body .dc button{display:flex!important;flex-direction:column;align-items:center}
+html body .sph .n{position:relative;display:inline-block}html body .sph .n small{position:absolute;left:100%;bottom:.55em;margin-left:2px}
+html[data-m="light"] body .dc button.t.t{background:transparent!important;color:var(--tx)!important}
+html[data-m="light"] body .dc button.t.t b{background:color-mix(in srgb,var(--wc) 85%,transparent)!important;color:#16201b!important}
 </style></head><body>
 <div id="toast"></div><div id="m"></div>
 <nav id="nv"><div></div></nav>
@@ -744,7 +753,7 @@ function vDia(){
  ${dayView(sd)}${chart30()}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
 const AP=()=>{if(!isApk())return null;return _ap||(_ap=Capacitor.registerPlugin("Apps"))};
-const VER="v66";let DG="",awaitUse=false;
+const VER="v67";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
