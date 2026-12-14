@@ -704,11 +704,14 @@ const BK=KEY+"_auto",SV=57;
 function autoBk(raw){try{if(!raw||raw.length<20)return;const d=dk();let a=[];try{a=JSON.parse(localStorage.getItem(BK)||"[]")}catch(e){}
  if(a.length&&a[0].d===d)return;a.unshift({d,s:raw});a=a.slice(0,raw.length>700000?3:7);
  while(a.length){try{localStorage.setItem(BK,JSON.stringify(a));break}catch(e){a.pop()}}}catch(e){}}
-let S;{const raw=localStorage.getItem(KEY);autoBk(raw);
- try{S=Object.assign(DEF(),JSON.parse(raw||"{}"))}catch(e){S=DEF();if(raw){try{localStorage.setItem(KEY+"_corrompido",raw)}catch(e2){}}}
+let S,RECOV=false;function normS(o){const D=DEF();if(!o||typeof o!=="object"||Array.isArray(o))o={};for(const k in D){const d=D[k],v=o[k];if(v==null){o[k]=d;continue}if(Array.isArray(d)){if(!Array.isArray(v))o[k]=d}else if(typeof d==="object"){if(typeof v!=="object"||Array.isArray(v))o[k]=d;else o[k]=Object.assign({},d,v)}else if(typeof d==="number"&&typeof v!=="number")o[k]=Number(v)||d}if(!(o.set.work>0))o.set.work=25;if(!(o.set.brk>0))o.set.brk=5;return o}
+{const raw=localStorage.getItem(KEY);let P=null;
+ try{P=JSON.parse(raw||"{}");if(raw&&(!P||typeof P!=="object"||Array.isArray(P)))throw 0}catch(e){P=null;if(raw){try{localStorage.setItem(KEY+"_corrompido",raw)}catch(e2){}}try{for(const b of JSON.parse(localStorage.getItem(BK)||"[]")){try{P=JSON.parse(b.s);RECOV=true;break}catch(e3){}}}catch(e4){}}
+ if(!RECOV)autoBk(raw);S=normS(P);
  if(raw&&(S.sv||0)<SV){try{if(!localStorage.getItem(KEY+"_pre"+SV))localStorage.setItem(KEY+"_pre"+SV,raw)}catch(e){}}
  if(!S.repStart)S.repStart=dk();if(!Array.isArray(S.alarms))S.alarms=[];S.sv=SV}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{if(typeof schedSoon==="function"){schedSoon();fState()}}catch(e){logErr("save: "+e.message)}};
+function freeSp(){try{const a=JSON.parse(localStorage.getItem(BK)||"[]");if(a.length>1){localStorage.setItem(BK,JSON.stringify(a.slice(0,1)));return true}}catch(e){}try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(KEY+"_pre")){localStorage.removeItem(k);return true}}}catch(e){}return false}
+let SVW=0;const save=()=>{const j=JSON.stringify(S);let ok=false;for(let t=0;t<3&&!ok;t++){try{localStorage.setItem(KEY,j);ok=true}catch(e){if(!freeSp())break}}if(!ok){logErr("save: sem espaço");if(Date.now()-SVW>60000){SVW=Date.now();try{toast("Atenção: o telemóvel não deixou guardar. Faz uma cópia no perfil.")}catch(e){}}}try{if(typeof schedSoon==="function"){schedSoon();fState()}}catch(e){logErr("save: "+e.message)}};
 let view="hoje",T={mode:"work",len:S.set.work*60,left:S.set.work*60,run:false,end:0,dist:0,away:false},wl=null;
 const val=id=>($(id)||{}).value?$(id).value.trim():"";
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",4500)}
@@ -829,7 +832,7 @@ function vDia(){
  ${dayView(sd)}${chart30()}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
 const AP=()=>{if(!isApk())return null;return _ap||(_ap=PLG("Apps"))};
-const VER="v85";let DG="",awaitUse=false;
+const VER="v86";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
@@ -1395,7 +1398,7 @@ document.addEventListener("touchend",e=>{if(!sOK||!SW.lock){sOK=false;return}sOK
  const dir=TABS.indexOf(TABS[SW.n])>TABS.indexOf(view)?1:-1,go=(-dir*dx>W*.28)||(-dir*vel>.35&&-dir*dx>20);
  if(go){const left=1-Math.min(1,Math.abs(dx)/W);navOn(TABS[SW.n]);animTo(dir,TABS[SW.n],Math.round(180+240*left))}
  else{const ms=320;m.style.transition=`transform ${ms}ms ${EZ},opacity ${ms}ms ${EZ}`;m.style.transform="";m.style.opacity="";if(n){n.style.transition=`transform ${ms}ms ${EZ}`;n.style.transform=`translate3d(${dir*W}px,0,0)`}SLIDE.b=setTimeout(clrSlide,ms+30)}},{passive:true});
-render();
+render();if(RECOV){save();setTimeout(()=>toast("Os dados estavam danificados. Recuperei a última cópia automática."),800)}
 if(isApk()){loadApps();if(S.name)askScr()}
 document.addEventListener("input",e=>{if(e.target.tagName==="TEXTAREA")fade(e.target)});document.addEventListener("scroll",e=>{if(e.target.tagName==="TEXTAREA")fade(e.target)},true);
 {const nd=$("#nv div");nd.addEventListener("transitionend",e=>{if(e.target===nd)placeBub()});window.addEventListener("resize",placeBub);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeBub);let ly=0;window.addEventListener("scroll",()=>{const y=window.scrollY;ly=y},{passive:true})}

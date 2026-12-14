@@ -27,5 +27,5 @@ for dens, s in {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 1
     fg.resize((f, f), Image.LANCZOS).save(os.path.join(folder, 'ic_launcher_foreground.png'))
 
 with open(os.path.join(res, 'values', 'ic_launcher_background.xml'), 'w') as fh:
-    fh.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#060912</color>\n</resources>\n')
+    fh.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#121814</color>\n</resources>\n')
 print('icones gerados')
