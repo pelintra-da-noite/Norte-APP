@@ -628,6 +628,17 @@ html[data-m="light"] body .sph .n,html[data-m="light"] body .sph.wet .n{color:#1
 html[data-m="light"] body .sph.ln .n{color:#fff!important}
 html body .dc button b,html[data-m="light"] body .dc button.t.t b{background:var(--wc)!important}
 html body .dc button.f b{background:rgba(236,248,240,.06)!important}
+/* v71: menu com desfoque real (só este elemento) e espaço para o último cartão */
+html body nav div{background:linear-gradient(160deg,rgba(236,248,240,.16),rgba(236,248,240,.06))!important;-webkit-backdrop-filter:blur(22px) saturate(1.5)!important;backdrop-filter:blur(22px) saturate(1.5)!important}
+html[data-m="light"] body nav div{background:rgba(255,255,255,.55)!important}
+html body nav{background:none!important}
+html body #m{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
+html body.kb #m{padding-bottom:48vh!important}
+/* v71: menos sombras grandes (pesam na GPU do telemóvel) */
+html body .card,html body .sheet,html body .ins,html body .pri,html body .mst,html body .qt,html body .lgx,html body .pp,html body .tile,html body .card.glass{box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important}
+html[data-m="light"] body .card,html[data-m="light"] body .sheet,html[data-m="light"] body .ins,html[data-m="light"] body .pri,html[data-m="light"] body .mst,html[data-m="light"] body .qt,html[data-m="light"] body .lgx,html[data-m="light"] body .pp,html[data-m="light"] body .tile,html[data-m="light"] body .card.glass{box-shadow:inset 0 1px 0 #fff!important}
+html body .sph{box-shadow:inset 0 2px 0 rgba(255,255,255,.12)!important}
+html body::before{will-change:auto!important}
 </style></head><body>
 <div id="toast"></div><div id="m"></div>
 <nav id="nv"><div></div></nav>
@@ -764,7 +775,7 @@ function vDia(){
  ${dayView(sd)}${chart30()}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
 const AP=()=>{if(!isApk())return null;return _ap||(_ap=Capacitor.registerPlugin("Apps"))};
-const VER="v70";let DG="",awaitUse=false;
+const VER="v71";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
@@ -1084,7 +1095,7 @@ const RKO={hoje:0,foco:1,habitos:2,obj:3,dia:4},RK=v=>RKO[v]!=null?RKO[v]:5,ohue
 let PV="";
 function render(){const m=$("#m"),pk=new Set([...document.querySelectorAll("#m [data-k]")].map(e=>e.dataset.k)),pv=PV;let dir=0;
  if(anim&&pv&&pv!==view&&!m.querySelector(".ov")){dir=RK(view)>=RK(pv)?1:-1;const r=m.getBoundingClientRect(),g=m.cloneNode(true),cs=getComputedStyle(m);g.removeAttribute("id");g.className="ghost "+(dir>0?"gl":"gr");g.style.cssText="position:fixed;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;padding:"+cs.padding+";pointer-events:none;z-index:5";const oc=m.querySelectorAll("canvas");g.querySelectorAll("canvas").forEach((c,i)=>{try{c.getContext("2d").drawImage(oc[i],0,0)}catch(e){}});document.querySelectorAll(".ghost").forEach(x=>x.remove());document.body.appendChild(g);setTimeout(()=>g.remove(),600)}
- render0();placeBub();if(anim)navLock=Date.now()+900;m.className=anim?(dir?"anim "+(dir>0?"fr":"fl"):"anim"):"";
+ try{render0()}catch(err){showErr(err,"render "+view)}placeBub();if(anim)navLock=Date.now()+900;m.className=anim?(dir?"anim "+(dir>0?"fr":"fl"):"anim"):"";
  if(anim&&!dir)[...m.children].forEach((c,i)=>c.style.setProperty("--i",i));else if(!anim&&pv===view)m.querySelectorAll("[data-k]").forEach(e=>{if(!pk.has(e.dataset.k))e.classList.add("enter")});
  m.querySelectorAll("textarea").forEach(fade);anim=false;PV=view;liqStart()}
 function render0(){
@@ -1161,7 +1172,12 @@ function vObj(){
  ${L.map(g=>{const ex=gexp(g),dn=!!g.fin,d=g.steps.filter(x=>x.d).length,p=g.steps.length?Math.round(d/g.steps.length*100):0,dl=g.due?Math.ceil((new Date(g.due)-new Date(dk()))/864e5):null;
  return `<div class="card glass${ex?" gx":""}" data-k="g${g.id}" style="${dn?"filter:grayscale(1);opacity:.55":ex?"filter:grayscale(1)":""}"><div class="row"><b class="sp" style="font-size:18px">${esc(g.t)}</b><button class="x" data-a="gdel" data-i="${g.id}">×</button></div><div class="sub" style="margin:2px 0 10px;font-size:13px">${dn?"Concluído. Sai da lista quando fechares o dia.":ex?"Prazo terminado. Objetivo indisponível.":p+"% concluído"+(dl!==null?" · "+dl+" dias restantes":"")}</div>
  ${dn?`<div class="bar"><i style="width:100%"></i></div>`:ex?`<button class="btn" style="width:100%" data-a="gretry" data-i="${g.id}">Tentar outra vez</button>`:`<div class="bar"><i style="width:${p}%"></i></div><div style="margin-top:8px">${g.steps.map((x,j)=>`<div class="it" data-k="s${g.id}-${j}"><button class="ck ${x.d?"on":""}" data-a="stog" data-i="${g.id}" data-j="${j}"></button><span class="sp ${x.d?"done":""}">${esc(x.t)}</span></div>`).join("")}</div><div class="row" style="margin-top:8px"><input id="s${g.id}" data-e="sadd" data-i="${g.id}" placeholder="Próximo passo"><button class="btn" data-a="sadd" data-i="${g.id}">+</button></div>`}</div>`}).join("")}`}
-function act(a,i,j){
+function logErr(m){try{const a=JSON.parse(localStorage.getItem("norte_err")||"[]");a.unshift(new Date().toLocaleString("pt-PT")+" · "+VER+" · "+m);localStorage.setItem("norte_err",JSON.stringify(a.slice(0,8)))}catch(e){}}
+function showErr(err,w){const msg=((err&&err.message)||String(err))+(err&&err.stack?" | "+String(err.stack).split("\n").slice(1,3).join(" "):"");logErr(w+": "+msg);
+ const m=$("#m"),nv=$("#nv");nv.style.display="flex";m.innerHTML=`<h1>Algo correu mal</h1><p class="sub">Os teus dados estão guardados. Tira um print a este ecrã e envia-o.</p><div class="card"><h2>Erro</h2><div style="font-size:13px;word-break:break-word">${esc(w+": "+msg)}</div></div><button class="btn" style="width:100%" data-a="errhome">Voltar ao Hoje</button>`}
+window.addEventListener("error",e=>{logErr("erro: "+e.message+" @"+(e.lineno||"?"));toast("Erro: "+e.message)});
+window.addEventListener("unhandledrejection",e=>{const r=e.reason;logErr("promessa: "+((r&&r.message)||r))});
+function act(a,i,j){if(a==="errhome"){view="hoje";anim=true;try{render()}catch(e){}return}
  const id=Number(i);if(((a==="nav"&&i!==view)||a==="goday")&&busy()){confirmLeave(()=>{cancelSess();act(a,i,j)});return}anim=["nav","goday","name","prio","nclose","rep"].includes(a);
  switch(a){
  case"nav":PRE=false;if(M.on&&i!=="medita")mstop();view=i;if(i==="dia")loadApps();if(i==="alarmes")alLoad();break;
