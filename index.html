@@ -306,6 +306,17 @@ html[data-m="light"] .pri{background:rgba(255,255,255,.72);border-color:rgba(22,
 .mst{border-radius:26px;padding:16px;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14)}
 .mst b{display:block;font-size:30px;font-weight:200;letter-spacing:-.02em}.mst span{font-size:12px;opacity:.65}
 html[data-m="light"] .mst{background:rgba(255,255,255,.72);border-color:rgba(22,28,46,.1)}
+
+/* v57: alarmes */
+.ca{background:linear-gradient(135deg,rgba(255,170,90,.16),rgba(255,255,255,.03))!important}
+.al.off{opacity:.55}
+.alt{font-size:46px;font-weight:200;letter-spacing:-.02em;background:none;border:0;color:var(--t);padding:0}
+.sw{width:56px;height:32px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.2);position:relative;padding:0}
+.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .25s}
+.sw.on{background:var(--o)}.sw.on i{transform:translateX(24px)}
+.dws{display:flex;gap:6px}.dws button{flex:1;aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--t);font-size:13px;padding:0}
+.dws button.on{background:var(--o);border-color:var(--o);color:#fff}
+html[data-m="light"] .sw{background:rgba(22,28,46,.12)}html[data-m="light"] .dws button{border-color:rgba(22,28,46,.15)}
 </style></head><body>
 <div id="toast"></div><div id="m"></div>
 <nav id="nv"><div></div></nav>
@@ -314,14 +325,14 @@ const $=s=>document.querySelector(s),KEY="ascend_v1";
 const dk=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const DEF=()=>({name:"",prio:{},tasks:[],habits:[],goals:[],sessions:[],diary:{},first:{},work:[],wgoal:3,med:[],idn:"",rem:[],screen:{},qo:0,set:{work:25,brk:5}});
-const BK=KEY+"_auto",SV=54;
+const BK=KEY+"_auto",SV=57;
 function autoBk(raw){try{if(!raw||raw.length<20)return;const d=dk();let a=[];try{a=JSON.parse(localStorage.getItem(BK)||"[]")}catch(e){}
  if(a.length&&a[0].d===d)return;a.unshift({d,s:raw});a=a.slice(0,raw.length>700000?3:7);
  while(a.length){try{localStorage.setItem(BK,JSON.stringify(a));break}catch(e){a.pop()}}}catch(e){}}
 let S;{const raw=localStorage.getItem(KEY);autoBk(raw);
  try{S=Object.assign(DEF(),JSON.parse(raw||"{}"))}catch(e){S=DEF();if(raw){try{localStorage.setItem(KEY+"_corrompido",raw)}catch(e2){}}}
  if(raw&&(S.sv||0)<SV){try{if(!localStorage.getItem(KEY+"_pre"+SV))localStorage.setItem(KEY+"_pre"+SV,raw)}catch(e){}}
- if(!S.repStart)S.repStart=dk();S.sv=SV}
+ if(!S.repStart)S.repStart=dk();if(!Array.isArray(S.alarms))S.alarms=[];S.sv=SV}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof schedSoon==="function")schedSoon()};
 let view="hoje",T={mode:"work",len:S.set.work*60,left:S.set.work*60,run:false,end:0,dist:0,away:false},wl=null;
 const val=id=>($(id)||{}).value?$(id).value.trim():"";
@@ -362,6 +373,23 @@ function vMes(){const M=prevYM(),st=mStats(M),nm=new Date(M+"-15T12:00:00").toLo
  <div class="card glass" style="text-align:center;font-size:18px">${st.avg>=60?"Um mês sólido. Mantém o ritmo.":st.avg>=35?"Houve progresso. Este mês, um pouco mais de consistência.":"Mês difícil. Começa pequeno: uma prioridade por dia, todos os dias."}</div>
  <button class="btn go" style="width:100%;margin:6px 0 30px" data-a="mesok">Começar ${new Date().toLocaleDateString("pt-PT",{month:"long"})}</button></div>`}
 const mesDue=()=>S.monthSeen!==ym(dk())&&S.repStart&&ym(S.repStart)<ym(dk())||(S.monthSeen!==ym(dk())&&Object.keys(S.diary).some(k=>ym(k)===prevYM()));
+const ALP=()=>isApk()?(window._al||(window._al=Capacitor.registerPlugin("Alarms"))):null,DW="STQQSSD",dow=i=>(i+1)%7+1;
+let AS=null,ANEW={t:"07:30"};
+async function alSync(){const P=ALP();if(!P)return;try{await P.sync({alarms:S.alarms.map(a=>({id:a.id,h:a.h,m:a.m,days:a.days.map(dow),label:a.label||"",sound:a.sound||"",on:!!a.on}))})}catch(e){toast("Não consegui agendar: "+((e&&e.message)||e))}}
+async function alLoad(){const P=ALP();if(!P)return;try{const r=await P.list();(r.alarms||[]).forEach(n=>{const a=S.alarms.find(x=>x.id===n.id);if(a&&a.on&&n.on===false)a.on=false});AS=await P.status();save();if(view==="alarmes")render()}catch(e){}}
+async function alPick(id,file){const a=S.alarms.find(x=>x.id===id),P=ALP();if(!a)return;if(!P){toast("Só funciona na app instalada.");return}
+ try{const r=file?await P.pickFile():await P.pickSound({uri:a.sound||""});if(r&&!r.cancelled){a.sound=r.uri;a.soundName=r.title;save();alSync();render()}}catch(e){toast("Não consegui escolher o som.")}}
+function vAlarm(){const ap=isApk();
+ return `<button class="x" data-a="nav" data-i="hoje" style="padding:0">‹ Voltar</button><h1>Alarmes</h1><p class="sub">Tocam mesmo com a app fechada e o ecrã bloqueado.</p>
+ ${!ap?`<div class="card glass"><div class="sub" style="margin:0">Os alarmes só funcionam na app instalada (APK).</div></div>`:""}
+ ${ap&&AS&&!AS.fullScreen?`<div class="card glass"><h2>Falta uma permissão</h2><div class="sub" style="margin:0 0 12px">Para o alarme aparecer em ecrã inteiro com o telemóvel bloqueado, autoriza "notificações em ecrã inteiro" para o Norte. Sem isso toca na mesma, mas só aparece como notificação.</div><button class="btn go" style="width:100%" data-a="alfsi">Autorizar</button></div>`:""}
+ ${S.alarms.slice().sort((a,b)=>a.h*60+a.m-(b.h*60+b.m)).map(a=>`<div class="card glass al ${a.on?"":"off"}" data-k="al${a.id}">
+  <div class="row"><button class="alt" data-a="altime" data-i="${a.id}">${pad2(a.h)}:${pad2(a.m)}</button><span class="sp"></span><button class="sw ${a.on?"on":""}" data-a="alon" data-i="${a.id}"><i></i></button></div>
+  <input data-c="allab" data-i="${a.id}" value="${esc(a.label||"")}" placeholder="Nome do alarme" style="margin:10px 0">
+  <div class="dws">${[0,1,2,3,4,5,6].map(i=>`<button class="${a.days.includes(i)?"on":""}" data-a="alday" data-i="${a.id}" data-j="${i}">${DW[i]}</button>`).join("")}</div>
+  <div class="sub" style="margin:8px 0 10px;font-size:12px">${a.days.length?a.days.length===7?"Todos os dias":"Repete nos dias marcados":"Só uma vez"}</div>
+  <div class="row"><button class="btn g" style="flex:1;min-width:0;padding:10px 12px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-a="alsnd" data-i="${a.id}">Som: ${esc(a.soundName||"padrão do telemóvel")}</button><button class="btn g" style="padding:10px 14px;font-size:13px" data-a="alfile" data-i="${a.id}">Ficheiro</button><button class="x" data-a="aldel" data-i="${a.id}">×</button></div></div>`).join("")}
+ <div class="card glass"><h2>Novo alarme</h2><div class="row"><button class="btn g" style="flex:1;font-size:22px" data-a="alnt">${ANEW.t}</button><button class="btn go" style="flex:1" data-a="aladd">Adicionar</button></div></div>`}
 function vFecho(){const r=RD(),L=repLines().filter(t=>!/^Pontuação|^O dia foi|^Para amanhã|^Porque não/.test(t));
  return `<div class="ov fecho"><h2>${fmtD(dk())}</h2><h1>Fecha o dia.</h1><p class="sub">A app volta a abrir quando terminares.</p>
  <div class="card glass"><h2>O teu dia em números</h2>${L.map(t=>`<div class="sub" style="margin:6px 0;font-size:14px;color:var(--t)">${esc(t)}</div>`).join("")}</div>
@@ -387,7 +415,7 @@ function vDia(){
  ${dayView(sd)}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
 const AP=()=>{if(!isApk())return null;return _ap||(_ap=Capacitor.registerPlugin("Apps"))};
-const VER="v56";let DG="",awaitUse=false;
+const VER="v57";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
@@ -719,7 +747,7 @@ function render0(){
  nv.style.display="flex";
  const nd=nv.firstElementChild;if(!nd.dataset.b){nd.dataset.b=1;nd.innerHTML='<span id="nbub"></span>'+[["hoje","◉","Hoje"],["foco","◔","Foco"],["habitos","✓","Hábitos"],["obj","▲","Objetivos"],["dia","▦","Diário"]].map(([k,i,l])=>`<button data-a="nav" data-i="${k}"><b>${i}</b>${l}</button>`).join("")}
  nd.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.i===view));
- m.innerHTML=({hoje:vHoje,foco:vFoco,habitos:vHab,obj:vObj,dia:vDia,noite:vNoite,treino:vTreino,medita:vMed,perfil:vPerfil,rel:vRel})[view]();
+ m.innerHTML=({hoje:vHoje,foco:vFoco,habitos:vHab,obj:vObj,dia:vDia,noite:vNoite,treino:vTreino,medita:vMed,perfil:vPerfil,rel:vRel,alarmes:vAlarm})[view]();
  if(anim)window.scrollTo(0,0)}
 function vHoje(){
  const D=new Date(),h=D.getHours(),p=score(),C=2*Math.PI*36,ts=S.tasks.filter(x=>!x.done||x.dd===dk()).sort((a,b)=>(b.pnc&&!b.done?1:0)-(a.pnc&&!a.done?1:0)),nx=S.tasks.find(x=>!x.done),pend=S.tasks.filter(x=>!x.done).length,hb=S.habits.filter(x=>x.days.includes(dk())).length,gn=S.goals.reduce((a,x)=>a+x.steps.length,0),gd=S.goals.reduce((a,x)=>a+x.steps.filter(z=>z.d).length,0),fm=focusMin(),fp=Math.min(100,fm*2),ms=S.habits.reduce((a,x)=>Math.max(a,streak(x)),0),
@@ -748,6 +776,7 @@ function vHoje(){
  <div class="card glass cg" data-a="nav" data-i="medita"><div class="row"><div class="sp"><h2 style="margin:0">Meditação</h2><div style="margin-top:6px">${S.med.filter(x=>x.d===dk()).length?"Hoje feita.":"Hoje por fazer."} ${S.med.filter(x=>wkDays().includes(x.d)).length} sessões esta semana.</div></div><span style="font-size:24px">›</span></div></div>
  
  
+ <div class="card glass ca" data-a="nav" data-i="alarmes"><div class="row"><div class="sp"><h2 style="margin:0">Alarmes</h2><div style="margin-top:6px">${(()=>{const a=S.alarms.filter(x=>x.on);return a.length?a.length+(a.length>1?" ativos":" ativo")+". Próximo: "+a.map(x=>pad2(x.h)+":"+pad2(x.m)).sort()[0]:"Nenhum alarme ativo."})()}</div></div><span style="font-size:24px">›</span></div></div>
  ${remCard()}`}
 function vNoite(first){
  const n=S.first,ta=(k,ph,r)=>`<textarea data-c="night" data-k="${k}" rows="${r}" placeholder="${ph}">${esc(n[k]||"")}</textarea>`,cut=(k,l)=>`<div class="sub" style="margin:10px 0 4px">${l}</div><input data-c="night" data-k="${k}" value="${esc(n[k]||"")}">`;
@@ -781,7 +810,7 @@ function vObj(){
 function act(a,i,j){
  const id=Number(i);if(((a==="nav"&&i!==view)||a==="goday")&&busy()){confirmLeave(()=>{cancelSess();act(a,i,j)});return}anim=["nav","goday","name","prio","nclose","rep"].includes(a);
  switch(a){
- case"nav":PRE=false;if(M.on&&i!=="medita")mstop();view=i;if(i==="dia")loadApps();break;
+ case"nav":PRE=false;if(M.on&&i!=="medita")mstop();view=i;if(i==="dia")loadApps();if(i==="alarmes")alLoad();break;
  case"name":if(!val("#in"))return;S.name=val("#in");askScr();break;
  case"prio":if(!val("#in"))return;S.prio={date:dk(),text:val("#in"),done:false};break;
  case"pdone":S.prio.done=!S.prio.done;break;
@@ -822,6 +851,15 @@ function act(a,i,j){
  case"pdate":pick("date",PK.date,v=>{PK.date=v;render()});return
  case"rep":rp=1;view="rel";loadApps();break;
  case"rdm":RD().m=id;break;
+ case"alnt":pick("time",ANEW.t,v=>{ANEW.t=v;render()});return
+ case"aladd":{const [h,m]=ANEW.t.split(":").map(Number);S.alarms.push({id:(Date.now()%90000)+1,h,m,days:[],label:"",sound:"",soundName:"",on:true});alSync();toast("Alarme para as "+ANEW.t+".");break}
+ case"altime":{const al=S.alarms.find(x=>x.id===id);pick("time",pad2(al.h)+":"+pad2(al.m),v=>{const[h,m]=v.split(":").map(Number);al.h=h;al.m=m;al.on=true;save();alSync();render()});return}
+ case"alon":{const al=S.alarms.find(x=>x.id===id);al.on=!al.on;alSync();break}
+ case"alday":{const al=S.alarms.find(x=>x.id===id),q=+j;al.days=al.days.includes(q)?al.days.filter(x=>x!==q):[...al.days,q].sort();alSync();break}
+ case"aldel":S.alarms=S.alarms.filter(x=>x.id!==id);alSync();break;
+ case"alsnd":alPick(id,false);return
+ case"alfile":alPick(id,true);return
+ case"alfsi":{const P=ALP();if(P)P.openFullScreen();return}
  case"mesok":S.monthSeen=ym(dk());anim=true;window.scrollTo(0,0);break;
  case"rdt":{const v=val("#rdt");if(!v)return;RD().tom.push(v);break}
  case"rdx":RD().tom.splice(id,1);break;
@@ -863,8 +901,8 @@ document.addEventListener("click",e=>{const mn=e.target.closest("nav div.mini");
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.e)act(e.target.dataset.e,e.target.dataset.i)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.c==="rd"){RD()[t.dataset.k]=t.value;save();const b=$("#rdb");if(b){const ok=rdOK();b.disabled=!ok;b.classList.toggle("go",ok)}return}if(t.dataset&&t.dataset.c==="night"){S.first[t.dataset.k]=t.value;save();const b=$("#nb");if(b){const ok=okF();b.disabled=!ok;b.classList.toggle("go",ok)}}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)sched();if(!document.hidden&&view==="dia")loadApps()});
-setTimeout(sched,2500);
-document.addEventListener("change",e=>{const t=e.target,c=t.dataset&&t.dataset.c;if(!c)return;if(c==="nm"){if(t.value.trim())S.name=t.value.trim();save();render();return}if(c==="aq"){aq=t.value;render();return}if(c==="note"){const d=t.dataset.d||dk();S.diary[d]=Object.assign(S.diary[d]||{},{n:t.value})}else if(c==="night"){S.first[t.dataset.k]=t.value}else if(c==="id")S.idn=t.value;save()});
+setTimeout(sched,2500);setTimeout(alLoad,1500);
+document.addEventListener("change",e=>{const t=e.target,c=t.dataset&&t.dataset.c;if(!c)return;if(c==="nm"){if(t.value.trim())S.name=t.value.trim();save();render();return}if(c==="aq"){aq=t.value;render();return}if(c==="allab"){const al=S.alarms.find(x=>x.id===Number(t.dataset.i));if(al){al.label=t.value.trim();save();alSync()}return}if(c==="note"){const d=t.dataset.d||dk();S.diary[d]=Object.assign(S.diary[d]||{},{n:t.value})}else if(c==="night"){S.first[t.dataset.k]=t.value}else if(c==="id")S.idn=t.value;save()});
 const TABS=["hoje","foco","habitos","obj","dia"];let sx=0,sy=0,sOK=false;
 document.addEventListener("focusin",e=>{const t=e.target;if(t.matches&&t.matches("input,textarea")){document.body.classList.add("kb");setTimeout(()=>{try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}},320)}});
 document.addEventListener("focusout",()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches("input,textarea")))document.body.classList.remove("kb")},60));
