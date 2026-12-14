@@ -338,7 +338,11 @@ let view="hoje",T={mode:"work",len:S.set.work*60,left:S.set.work*60,run:false,en
 const val=id=>($(id)||{}).value?$(id).value.trim():"";
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",4500)}
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=720;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d+.2);o.start(a.currentTime+d);o.stop(a.currentTime+d+.22)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
-async function lock(on){try{if(on&&navigator.wakeLock){wl=await navigator.wakeLock.request("screen")}else if(wl){await wl.release();wl=null}}catch(e){}}
+let wlW=false;
+async function focusBack(){let off=false;const P=AP();if(P&&P.lastPause){try{off=!!(await P.lastPause()).screenOff}catch(e){}}
+ if(off){if(T.run)toast("O foco continuou com o ecrã bloqueado.");return}
+ T.dist++;save();toast("Saíste da app durante o foco. Distrações nesta sessão: "+T.dist)}
+async function lock(on){wlW=on;try{if(on&&navigator.wakeLock){wl=await navigator.wakeLock.request("screen")}else if(wl){await wl.release();wl=null}}catch(e){}}
 const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 const focusMin=(d=dk())=>S.sessions.filter(x=>x.d===d).reduce((a,x)=>a+x.m,0);
 const streak=h=>{let n=0,o=h.days.includes(dk())?0:-1;while(h.days.includes(dk(o))){n++;o--}return n};
@@ -415,7 +419,7 @@ function vDia(){
  ${dayView(sd)}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
 const AP=()=>{if(!isApk())return null;return _ap||(_ap=Capacitor.registerPlugin("Apps"))};
-const VER="v57";let DG="",awaitUse=false;
+const VER="v58";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
@@ -695,6 +699,7 @@ const isApk=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNat
 const NT=[[10,0,"pr","Define a tua prioridade","Qual é a única coisa que faria de hoje um dia ganho?"],[13,0,"fo","Ainda não te focaste hoje","Uma sessão de 25 minutos chega para mudar o dia."],[17,0,"me","Hoje ainda não meditaste","Cinco minutos de respiração. Só isso."],[18,30,"tr","Ainda não treinaste hoje","Um circuito curto conta."],[20,0,"hb","Hábitos por fazer","Ainda vais a tempo de os marcar."],[RH,RM,"rl","Fecha o dia","O relatório do dia está à tua espera."]];
 function ntOK(k,d){if(d!==dk())return true;switch(k){case"pr":return S.prio.date!==d;case"fo":return !focusMin();case"me":return !S.med.some(x=>x.d===d);case"tr":return !S.work.some(w=>w.d===d);case"hb":return S.habits.some(h=>!h.days.includes(d));case"rl":return !closed(d)}return true}
 function ntList(){const L=S.rem.map((r,i)=>({id:i+1,title:"Norte",body:r.t,schedule:{on:{hour:+r.h.slice(0,2),minute:+r.h.slice(3)},allowWhileIdle:true}}));
+ if(document.hidden&&T.run&&T.end>Date.now()+5000)L.push({id:900,title:T.mode==="work"?"Sessão de foco concluída":"Pausa terminada",body:T.mode==="work"?"Mereces a pausa.":"Volta ao foco.",schedule:{at:new Date(T.end),allowWhileIdle:true}});
  if(S.ntOff)return L;const now=Date.now();
  for(let o=0;o<7;o++){const d=dk(o);NT.forEach(([h,m,k,t,b],q)=>{const at=new Date(d+"T00:00:00");at.setHours(h,m,0,0);if(at.getTime()<=now+30000||!ntOK(k,d))return;L.push({id:1000+o*10+q,title:t,body:b,schedule:{at,allowWhileIdle:true}})})}
  return L}
@@ -883,7 +888,7 @@ function act(a,i,j){
  case"radd":{const x=val("#rx");if(!x)return;S.rem.push({id:Date.now(),h:PK.time,t:x});try{Notification.requestPermission()}catch(e){}sched(1);break}
  case"rdel":S.rem=S.rem.filter(x=>x.id!==id);sched(1);break;
  case"tlen":S.set.work=id;T.len=T.left=id*60;break;
- case"tstart":T.end=Date.now()+T.left*1000;T.run=true;lock(true);break;
+ case"tstart":T.end=Date.now()+T.left*1000;T.run=true;break;
  case"tpause":{if(T.mode==="work"){if(pz()>=3){toast("Já usaste as 3 pausas de hoje.");return}S.pz={d:dk(),n:pz()+1}}T.left=Math.max(1,Math.ceil((T.end-Date.now())/1000));T.run=false;lock(false);break}
  case"treset":T.run=false;T.left=T.len=(T.mode==="work"?S.set.work:S.set.brk)*60;T.dist=0;lock(false);break;
  case"tskip":{if(T.mode==="work"){if(pz()>=3){toast("Já usaste as 3 pausas de hoje.");return}S.pz={d:dk(),n:pz()+1}}T.run=false;lock(false);swap();break}
@@ -893,14 +898,14 @@ function act(a,i,j){
 function swap(){T.mode=T.mode==="work"?"brk":"work";T.len=T.left=(T.mode==="work"?S.set.work:S.set.brk)*60;T.dist=0}
 function finish(){T.run=false;lock(false);if(T.mode==="work"){S.sessions.push({d:dk(),m:Math.round(T.len/60),x:T.dist});toast("Sessão concluída. Mereces a pausa.")}else toast("Pausa terminada. Volta ao foco.");beep();swap();save();render()}
 setInterval(()=>{if(!T.run)return;T.left=Math.max(0,Math.ceil((T.end-Date.now())/1000));if(T.left<=0)return finish();const e=$("#tm");if(e){e.textContent=fmt(T.left);$("#pb").style.width=(100-T.left/T.len*100)+"%";const ob=$(".orb.bl");if(ob)ob.style.setProperty("--oh",ohue())}},250);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&isApk()&&(!acc||awaitUse)){const w=awaitUse;awaitUse=false;loadApps().then(()=>{if(w)toast(acc?"Acesso ativo. A ler o tempo de ecrã.":"Acesso ainda desativado. "+DG)})}if(document.hidden){if(T.run&&T.mode==="work"){T.dist++;T.away=true}}else{lock(T.run);if(T.away){T.away=false;toast("Saíste da app durante o foco. Distrações nesta sessão: "+T.dist)}}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&isApk()&&(!acc||awaitUse)){const w=awaitUse;awaitUse=false;loadApps().then(()=>{if(w)toast(acc?"Acesso ativo. A ler o tempo de ecrã.":"Acesso ainda desativado. "+DG)})}if(document.hidden){if(T.run&&T.mode==="work")T.away=true}else{lock(wlW);if(T.away){T.away=false;focusBack()}}});
 document.addEventListener("click",e=>{const mn=e.target.closest("nav div.mini");if(mn){mn.classList.remove("mini");return}if(view==="rel"&&!e.target.closest('[data-a="nav"]')&&!e.target.closest("nav")){act("rnext");return}const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=b.dataset.i,j=b.dataset.j,ck=b.classList.contains("ck"),
  run=()=>{act(a,i,j);if(ck){const n=[...document.querySelectorAll(`[data-a="${a}"]`)].find(x=>x.dataset.i===i&&x.dataset.j===j);if(n)n.classList.add("pop")}},
  fin=a==="stog"&&(()=>{const g=S.goals.find(x=>x.id===Number(i));return !!g&&!g.steps[Number(j)].d&&g.steps.every((z,q)=>z.d||q===Number(j))})();
  if(["tdel","hdel","gdel","wdel","rdel"].includes(a)){const t=b.closest("[data-k],.tc,.it");if(t){t.classList.add("leave");setTimeout(()=>{run();t.classList.remove("leave")},300);return}}run()});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.e)act(e.target.dataset.e,e.target.dataset.i)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.c==="rd"){RD()[t.dataset.k]=t.value;save();const b=$("#rdb");if(b){const ok=rdOK();b.disabled=!ok;b.classList.toggle("go",ok)}return}if(t.dataset&&t.dataset.c==="night"){S.first[t.dataset.k]=t.value;save();const b=$("#nb");if(b){const ok=okF();b.disabled=!ok;b.classList.toggle("go",ok)}}});
-document.addEventListener("visibilitychange",()=>{if(document.hidden)sched();if(!document.hidden&&view==="dia")loadApps()});
+document.addEventListener("visibilitychange",()=>{sched();if(!document.hidden&&view==="dia")loadApps()});
 setTimeout(sched,2500);setTimeout(alLoad,1500);
 document.addEventListener("change",e=>{const t=e.target,c=t.dataset&&t.dataset.c;if(!c)return;if(c==="nm"){if(t.value.trim())S.name=t.value.trim();save();render();return}if(c==="aq"){aq=t.value;render();return}if(c==="allab"){const al=S.alarms.find(x=>x.id===Number(t.dataset.i));if(al){al.label=t.value.trim();save();alSync()}return}if(c==="note"){const d=t.dataset.d||dk();S.diary[d]=Object.assign(S.diary[d]||{},{n:t.value})}else if(c==="night"){S.first[t.dataset.k]=t.value}else if(c==="id")S.idn=t.value;save()});
 const TABS=["hoje","foco","habitos","obj","dia"];let sx=0,sy=0,sOK=false;

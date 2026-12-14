@@ -29,6 +29,17 @@ import java.util.Set;
 @CapacitorPlugin(name = "Apps")
 public class AppsPlugin extends Plugin {
 
+    static volatile boolean pauseScreenOff = false;
+    static volatile long pauseAt = 0;
+
+    @PluginMethod
+    public void lastPause(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("screenOff", pauseScreenOff);
+        o.put("at", pauseAt);
+        call.resolve(o);
+    }
+
     private String icon(Drawable d) {
         int s = 96;
         Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
