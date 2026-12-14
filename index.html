@@ -670,6 +670,7 @@ html,body{overflow-x:hidden}
 #m{will-change:auto}
 html.lockd,body.lockd{overflow:hidden!important;overscroll-behavior:none}
 .pcard{overscroll-behavior:contain;max-height:88vh;overflow-y:auto}
+html body .tk{--fl:0px;--fr:36px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)!important;mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)!important}
 </style></head><body>
 <div id="toast"></div><div id="m"></div>
 <nav id="nv"><div></div></nav>
@@ -807,7 +808,7 @@ function vDia(){
  ${dayView(sd)}${chart30()}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
 const AP=()=>{if(!isApk())return null;return _ap||(_ap=PLG("Apps"))};
-const VER="v74";let DG="",awaitUse=false;
+const VER="v75";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
@@ -1145,7 +1146,7 @@ function render(){const m=$("#m"),pk=new Set([...document.querySelectorAll("#m [
  if(anim&&pv&&pv!==view&&!m.querySelector(".ov")){dir=RK(view)>=RK(pv)?1:-1;const r=m.getBoundingClientRect(),g=m.cloneNode(true),cs=getComputedStyle(m);g.removeAttribute("id");g.className="ghost "+(dir>0?"gl":"gr");g.style.cssText="position:fixed;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;padding:"+cs.padding+";pointer-events:none;z-index:5";const oc=m.querySelectorAll("canvas");g.querySelectorAll("canvas").forEach((c,i)=>{try{c.getContext("2d").drawImage(oc[i],0,0)}catch(e){}});document.querySelectorAll(".ghost").forEach(x=>x.remove());document.body.appendChild(g);setTimeout(()=>g.remove(),600)}
  try{render0()}catch(err){showErr(err,"render "+view)}placeBub();if(anim)navLock=Date.now()+900;m.className=anim?(dir?"anim "+(dir>0?"fr":"fl"):"anim"):"";
  if(anim&&!dir)[...m.children].forEach((c,i)=>c.style.setProperty("--i",i));else if(!anim&&pv===view)m.querySelectorAll("[data-k]").forEach(e=>{if(!pk.has(e.dataset.k))e.classList.add("enter")});
- m.querySelectorAll("textarea").forEach(fade);anim=false;PV=view;liqStart()}
+ m.querySelectorAll("textarea").forEach(fade);m.querySelectorAll(".tk").forEach(tkFade);anim=false;PV=view;liqStart()}
 function render0(){
  theme();
  const m=PM,nv=$("#nv");
@@ -1329,6 +1330,9 @@ document.addEventListener("focusout",()=>setTimeout(()=>{const a=document.active
 /* v74: sem scroll por trás de pop-ups */
 new MutationObserver(()=>{const o=!!document.querySelector("body>.pop");document.documentElement.classList.toggle("lockd",o);document.body.classList.toggle("lockd",o)}).observe(document.body,{childList:true});
 document.addEventListener("touchmove",e=>{if(document.body.classList.contains("lockd")&&!e.target.closest(".pcard"))e.preventDefault()},{passive:false});
+/* v75: fade das tarefas só onde há mais para ver */
+function tkFade(t){const a=t.scrollLeft>2,b=t.scrollLeft+t.clientWidth<t.scrollWidth-2;t.style.setProperty("--fl",a?"36px":"0px");t.style.setProperty("--fr",b?"36px":"0px")}
+document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("tk"))tkFade(t)},true);
 /* v74: páginas lado a lado que seguem o dedo */
 let SLD=false,SW={st:0,lock:0,n:-1,dx:0,el:null,hist:[]};
 const PGV={hoje:()=>vHoje(),foco:()=>vFoco(),habitos:()=>vHab(),obj:()=>vObj(),dia:()=>vDia()};
