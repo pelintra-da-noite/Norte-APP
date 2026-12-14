@@ -678,7 +678,7 @@ html body .tk{--fl:0px;--fr:36px;-webkit-mask-image:linear-gradient(90deg,transp
 .mfig>:first-child{flex:none;width:96px;max-height:110px;overflow:hidden}
 .mfig svg,.mfig canvas,.mfig img{width:96px!important;height:auto!important;max-height:110px}
 .mfig .sub{margin:0!important;font-size:13px!important;text-align:left}
-</style><style>html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html body input,html body textarea,html body [contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}html body img,html body canvas,html body svg{-webkit-user-drag:none}</style></head><body>
+</style><style>html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html body input,html body textarea,html body [contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}html body img,html body canvas,html body svg{-webkit-user-drag:none}</style><style>html body nav button.on,html[data-m="light"] body nav button.on{background:transparent!important;box-shadow:none!important;animation:none!important}html body nav button{position:relative;z-index:1;transition:color .3s ease .12s!important}html body #nbub{z-index:0;background:var(--lime)!important;box-shadow:none!important;transition:left .5s cubic-bezier(.22,.9,.24,1),width .5s cubic-bezier(.22,.9,.24,1),opacity .2s!important;will-change:left,width}html[data-m="light"] body #nbub{background:var(--ink)!important}</style><style>html body .orbw{width:min(230px,29vh)!important;height:min(230px,29vh)!important;margin:6px auto 10px!important}html body .orbw .big#tm{font-size:min(56px,7vh)!important}html body .fsub{margin-bottom:0!important}html body #m:has(.orbw.fo){padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}</style></head><body>
 <div id="toast"></div><div id="m"></div>
 <nav id="nv"><div></div></nav>
 <script>
@@ -815,7 +815,7 @@ function vDia(){
  ${dayView(sd)}${chart30()}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
 const AP=()=>{if(!isApk())return null;return _ap||(_ap=PLG("Apps"))};
-const VER="v76";let DG="",awaitUse=false;
+const VER="v77";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
@@ -1206,13 +1206,13 @@ function vNoite(first){
 function vFoco(){
  const w=T.mode==="work",tot=T.len,pr=100-T.left/tot*100,wk=S.sessions.filter(x=>x.d>=dk(-6)).reduce((a,x)=>a+x.m,0);
  return `<h1>${w?"Foco":"Pausa"}</h1><p class="sub">${w?"Uma coisa. Sem sair da app.":"Levanta-te, bebe água, respira."}</p>
- <div class="orbw"><div class="orb bl ${T.run?"run":""}" style="--oh:${ohue()}"></div><div class="tm"><div class="big" id="tm">${fmt(T.left)}</div><div style="color:var(--om);font-size:13px;max-width:150px;text-align:center">${w?esc(S.prio.text):"pausa"}</div></div></div>
+ <div class="orbw fo"><div class="orb bl ${T.run?"run":""}" style="--oh:${ohue()}"></div><div class="tm"><div class="big" id="tm">${fmt(T.left)}</div><div style="color:var(--om);font-size:13px;max-width:150px;text-align:center">${w?esc(S.prio.text):"pausa"}</div></div></div>
  <div class="bar"><i id="pb" style="width:${pr}%"></i></div>
  
- <div class="row" style="justify-content:center;margin:18px 0"><button class="btn g" data-a="treset">Repor</button>${T.run?`<button class="btn" style="min-width:140px" ${T.mode==="work"&&pz()>=3?"disabled":""} data-a="tpause">${T.mode==="work"?"Pausa ("+(3-pz())+")":"Pausar"}</button>`:`<button class="btn" style="min-width:140px" data-a="tstart">${T.left!==T.len?"Continuar":"Começar"}</button>`}${T.mode==="brk"?`<button class="btn g" data-a="tskip">Voltar ao foco</button>`:""}</div>
+ <div class="row" style="justify-content:center;margin:14px 0"><button class="btn g" data-a="treset">Repor</button>${T.run?`<button class="btn" style="min-width:140px" ${T.mode==="work"&&pz()>=3?"disabled":""} data-a="tpause">${T.mode==="work"?"Pausa ("+(3-pz())+")":"Pausar"}</button>`:`<button class="btn" style="min-width:140px" data-a="tstart">${T.left!==T.len?"Continuar":"Começar"}</button>`}${T.mode==="brk"?`<button class="btn g" data-a="tskip">Voltar ao foco</button>`:""}</div>
  ${T.run||T.left!==T.len?"":`<div class="chips">${[15,25,45,60].map(n=>`<button class="chip ${S.set.work===n?"on":""}" data-a="tlen" data-i="${n}">${n} min</button>`).join("")}</div>`}
  <div class="card glass row" style="text-align:center"><div class="sp"><div class="big" style="font-size:28px">${focusMin()}</div><h2>min hoje</h2></div><div class="sp"><div class="big" style="font-size:28px">${S.sessions.filter(x=>x.d===dk()).length}</div><h2>sessões</h2></div><div class="sp"><div class="big" style="font-size:28px">${wk}</div><h2>min 7 dias</h2></div></div>
- <p class="sub" style="text-align:center">Se saíres da app durante o foco, fica registado como distração.</p>`}
+ <p class="sub fsub" style="text-align:center">Se saíres da app durante o foco, fica registado como distração.</p>`}
 function vHab(){
  const L=S.habits.slice().sort((a,b)=>b.id-a.id);
  return `<h1>Hábitos</h1><p class="sub">Não quebres a corrente.</p>
