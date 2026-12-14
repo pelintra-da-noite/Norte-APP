@@ -332,6 +332,24 @@ html[data-m="light"] .ic{color:var(--t);background:rgba(22,28,46,.07);border-col
 .ch .fb{fill:rgba(90,150,255,.45)}
 .lg{display:inline-block;width:10px;height:3px;border-radius:2px;margin:0 4px 2px 10px;vertical-align:middle}.ln2{background:var(--o)}.fb2{background:rgba(90,150,255,.7)}
 html[data-m="light"] .ch .gl{stroke:rgba(22,28,46,.15)}
+
+/* v62: paleta mais viva (cor como estado; sem passar pelo rosa) */
+.tb{--c1:rgba(40,120,255,1);--c2:rgba(0,200,255,.75);--c3:rgba(140,200,255,.75);--c4:rgba(40,120,255,.35)}
+.tg{--c1:rgba(34,197,94,.95);--c2:rgba(0,110,70,.75);--c3:rgba(120,240,160,.8);--c4:rgba(34,197,94,.32)}
+.tp{--c1:rgba(255,72,56,1);--c2:rgba(150,0,30,.95);--c3:rgba(255,150,140,.75);--c4:rgba(255,59,48,.32)}
+.to{--c1:rgba(255,145,0,.95);--c2:rgba(255,70,0,.55);--c3:rgba(255,200,140,.7);--c4:rgba(255,140,0,.3)}
+.tile{background:radial-gradient(circle at 22% 0%,var(--c1),transparent 70%),radial-gradient(circle at 80% 115%,var(--c2),transparent 65%),rgba(10,14,26,.42)!important}
+:root{--gl:hsl(var(--h) 100% 55%/.62);--gl3:hsl(var(--h) 100% 52%/.4)}
+body::before,body::after{opacity:.95}
+html[data-v="hoje"] body::after{background:radial-gradient(circle at 60% 40%,hsl(calc(var(--h) + 40) 100% 55%/.35) 0,transparent 34%),radial-gradient(circle at 25% 75%,var(--gl) 0,transparent 26%)}
+.sph{box-shadow:inset 0 0 32px hsl(var(--h) 100% 70%/.18),inset 0 -22px 44px hsl(var(--h) 100% 55%/.22),0 0 60px hsl(var(--h) 100% 55%/.25),0 26px 60px rgba(0,10,40,.4)!important}
+.cr,.card.glass.cr{background:radial-gradient(circle at 14% 0%,rgba(34,197,94,.45),transparent 66%),linear-gradient(145deg,rgba(0,140,60,.32),rgba(0,140,60,.12) 55%,rgba(0,140,60,.22))!important}
+.cg,.card.glass.cg{background:radial-gradient(circle at 14% 0%,rgba(60,140,255,.48),transparent 66%),linear-gradient(145deg,rgba(40,110,255,.32),rgba(40,110,255,.12) 55%,rgba(40,110,255,.22))!important}
+.ca,.card.glass.ca{background:radial-gradient(circle at 14% 0%,rgba(255,150,0,.42),transparent 66%),linear-gradient(145deg,rgba(255,120,0,.26),rgba(255,120,0,.08) 55%,rgba(255,120,0,.16))!important}
+html[data-m="light"] .tile{background:radial-gradient(circle at 22% 0%,var(--c1),transparent 72%),radial-gradient(circle at 80% 115%,var(--c2),transparent 65%),rgba(30,36,56,.55)!important}
+html[data-m="light"] .cr,html[data-m="light"] .card.glass.cr{background:linear-gradient(145deg,rgba(34,197,94,.3),rgba(255,255,255,.6) 60%,rgba(34,197,94,.18))!important}
+html[data-m="light"] .cg,html[data-m="light"] .card.glass.cg{background:linear-gradient(145deg,rgba(40,120,255,.3),rgba(255,255,255,.6) 60%,rgba(40,120,255,.18))!important}
+html[data-m="light"] .ca,html[data-m="light"] .card.glass.ca{background:linear-gradient(145deg,rgba(255,140,0,.3),rgba(255,255,255,.6) 60%,rgba(255,140,0,.18))!important}
 </style></head><body>
 <div id="toast"></div><div id="m"></div>
 <nav id="nv"><div></div></nav>
@@ -373,7 +391,7 @@ const focusMin=(d=dk())=>S.sessions.filter(x=>x.d===d).reduce((a,x)=>a+x.m,0);
 const streak=h=>{let n=0,o=h.days.includes(dk())?0:-1;while(h.days.includes(dk(o))){n++;o--}return n};
 function score(){const p=[S.prio.done?1:0],t=S.tasks.filter(x=>!x.done||x.dd===dk());if(t.length)p.push(t.filter(x=>x.done).length/t.length);if(S.habits.length)p.push(S.habits.filter(h=>h.days.includes(dk())).length/S.habits.length);p.push(Math.min(1,focusMin()/50),S.work.some(x=>x.d===dk())?1:0,S.med.some(x=>x.d===dk())?1:0);return Math.round(p.reduce((a,b)=>a+b,0)/p.length*100)}
 const QU=["O progresso é feito de dias comuns em que fizeste o que disseste.","Não precisas de vontade. Precisas de começar durante cinco minutos.","Disciplina é escolher o que queres mais em vez do que queres agora.","Um dia mau não apaga uma semana boa. Desistir apaga.","Faz primeiro a coisa difícil. O resto fica leve.","O foco não é fazer mais. É fazer menos, melhor.","Quem se compromete todos os dias não depende da motivação.","Pequenos passos repetidos vencem grandes planos adiados.","A distração é confortável. O objetivo é que dá orgulho.","Começa mal, mas começa.","O teu norte não muda por haver nevoeiro. Continua a andar.","Hoje decides como vai ser o teu amanhã."];
-const MC={1:["Mau","#e5484d"],2:["Assim-assim","#f5c542"],3:["Ótimo","#30c06b"]};
+const MC={1:["Mau","#ff3b30"],2:["Assim-assim","#ffc21a"],3:["Ótimo","#22c55e"]};
 let cm=new Date(),sd=dk(),anim=true;
 const closed=d=>!!(S.diary[d]&&S.diary[d].closed);
 function nextAlarmMin(){const t=new Date();t.setDate(t.getDate()+1);const di=(t.getDay()+6)%7;const L=(S.alarms||[]).filter(a=>a.on&&(!a.days.length||a.days.includes(di))).map(a=>a.h*60+a.m);return L.length?Math.min(...L):null}
@@ -384,7 +402,8 @@ let RS="";setInterval(()=>{const k=dk()+"|"+repDue();if(RS&&k!==RS){const a=docu
 const okF=()=>["a","r1","r2","r3","d"].every(k=>(S.first[k]||"").trim());
 const gp=()=>{let n=0,ok=0;for(let o=0;o<28;o++){if(dscore(dk(-o))>=50){n++;if(o<7)ok++}}const gd=S.goals.filter(g=>g.fin&&g.fin>=dk(-27)).length;let w=Math.min(1,(n+2*gd)/28);if(ok<5)w=Math.min(w,.6);return w};
 let curH=212;
-function theme(){const H={foco:0,habitos:140,obj:322,dia:28,treino:120,medita:212},t=(H[view]!=null)?H[view]:212+173*gp();curH+=((t-curH)%360+540)%360-180;const r=document.documentElement;r.style.setProperty("--h",curH);{const hh=((t%360)+360)%360;r.style.setProperty("--bt",hh>=22&&hh<=200?"#0d1a24":"#fff")}r.style.setProperty("--bk",view==="foco"?"130deg":"-60deg");r.style.setProperty("--dl",view==="habitos"?-14:0);r.dataset.m=S.light?"light":"dark";r.dataset.v=view}
+function warmH(){const g=gp();if(S.warm?g<.45:g<.55){S.warm=0;return 216}S.warm=1;return 40-18*Math.min(1,Math.max(0,(g-.55)/.45))}
+function theme(){const H={foco:4,habitos:142,obj:356,dia:30,treino:120,medita:216},t=(H[view]!=null)?H[view]:warmH();curH+=((t-curH)%360+540)%360-180;const r=document.documentElement;r.style.setProperty("--h",curH);{const hh=((t%360)+360)%360;r.style.setProperty("--bt",hh>=22&&hh<=200?"#0d1a24":"#fff")}r.style.setProperty("--bk",view==="foco"?"130deg":"-60deg");r.style.setProperty("--dl",view==="habitos"?-14:0);r.dataset.m=S.light?"light":"dark";r.dataset.v=view}
 function mood(d){const r=S.diary[d]||{};return `<div class="card glass"><h2>Como foi o dia ${d===dk()?"de hoje":d}?</h2><div class="row">${[1,2,3].map(n=>`<button class="btn" style="flex:1;padding:12px 4px;background:${r.m===n?MC[n][1]:"var(--f1)"};color:${r.m===n?"#000":"var(--t)"}" data-a="mood" data-i="${n}" data-j="${d}">${MC[n][0]}</button>`).join("")}</div><textarea style="margin-top:10px" data-c="note" data-d="${d}" rows="2" placeholder="Uma linha sobre o dia">${esc(r.n||"")}</textarea></div>`}
 const RD=()=>{if(!S.rd||(S.rd.d!==dk()&&!document.querySelector(".fecho")))S.rd={d:dk(),m:0,did:"",why:"",tom:[]};return S.rd},needWhy=()=>!!(S.prio.text&&!S.prio.done&&S.prio.date===dk()),
  rdOK=()=>{const r=RD();return !!(r.m&&r.did.trim()&&(!needWhy()||r.why.trim()))};
@@ -467,7 +486,7 @@ function vDia(){
  ${dayView(sd)}${chart30()}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
 const AP=()=>{if(!isApk())return null;return _ap||(_ap=Capacitor.registerPlugin("Apps"))};
-const VER="v61";let DG="",awaitUse=false;
+const VER="v62";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
@@ -543,7 +562,7 @@ function liqLoop(){const c=document.querySelector(".lq");if(!c){LQ.on=false;retu
  const x=c.getContext&&c.getContext("2d");if(!x){requestAnimationFrame(liqLoop);return}
  const W=c.width,H=c.height,R=W/2+1,t=1.3;LQ.cur+=(LV.c-LQ.cur)*.06;if(Math.abs(LV.c-LQ.cur)<.05)LQ.cur=LV.c;LQ.tv=0;LQ.tilt=0;
  if(LQ.dc===c&&LQ.dv===LQ.cur){requestAnimationFrame(liqLoop);return}LQ.dc=c;LQ.dv=LQ.cur;
- const hh=(212+173*Math.min(1,LQ.cur/100))%360,col=(l,a,s2)=>`hsla(${hh},${s2==null?100:s2}%,${l}%,${a})`;
+ const hh=LQ.cur<50?216:44-22*Math.min(1,(LQ.cur-50)/50),col=(l,a,s2)=>`hsla(${hh},${s2==null?100:s2}%,${l}%,${a})`;
  if(document.hidden){LQ.dc=null;requestAnimationFrame(liqLoop);return}
  x.clearRect(0,0,W,H);
  if(LQ.cur>.4){
