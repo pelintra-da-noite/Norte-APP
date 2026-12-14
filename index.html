@@ -617,6 +617,15 @@ html body .dc button{display:flex!important;flex-direction:column;align-items:ce
 html body .sph .n{position:relative;display:inline-block}html body .sph .n small{position:absolute;left:100%;bottom:.55em;margin-left:2px}
 html[data-m="light"] body .dc button.t.t{background:transparent!important;color:var(--tx)!important}
 html[data-m="light"] body .dc button.t.t b{background:color-mix(in srgb,var(--wc) 85%,transparent)!important;color:#16201b!important}
+/* v68: líquido escuro, texto sem pílula */
+html body .sph .c,html body .sph.wet .c{display:block;background:none!important;padding:0;margin-top:4px;font-weight:500;color:var(--mu)!important;text-shadow:none!important}
+html body .sph.lc .c{color:rgba(255,255,255,.88)!important}
+html body .sph .n,html body .sph.wet .n{color:var(--tx)!important;text-shadow:none!important}
+html body .sph.ln .n{color:#fff!important}
+html[data-m="light"] body .sph .c,html[data-m="light"] body .sph.wet .c{background:none!important;color:var(--mu)!important}
+html[data-m="light"] body .sph.lc .c{color:rgba(255,255,255,.9)!important}
+html[data-m="light"] body .sph .n,html[data-m="light"] body .sph.wet .n{color:#16201b!important;text-shadow:none!important}
+html[data-m="light"] body .sph.ln .n{color:#fff!important}
 </style></head><body>
 <div id="toast"></div><div id="m"></div>
 <nav id="nv"><div></div></nav>
@@ -753,7 +762,7 @@ function vDia(){
  ${dayView(sd)}${chart30()}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
 const AP=()=>{if(!isApk())return null;return _ap||(_ap=Capacitor.registerPlugin("Apps"))};
-const VER="v67";let DG="",awaitUse=false;
+const VER="v68";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
@@ -829,7 +838,7 @@ function liqLoop(){const c=document.querySelector(".lq");if(!c){LQ.on=false;retu
  const x=c.getContext&&c.getContext("2d");if(!x){requestAnimationFrame(liqLoop);return}
  const W=c.width,H=c.height,R=W/2+1,t=1.3;LQ.cur+=(LV.c-LQ.cur)*.06;if(Math.abs(LV.c-LQ.cur)<.05)LQ.cur=LV.c;LQ.tv=0;LQ.tilt=0;
  if(LQ.dc===c&&LQ.dv===LQ.cur){requestAnimationFrame(liqLoop);return}LQ.dc=c;LQ.dv=LQ.cur;
- const PH=LQ.cur<40?[18,75]:LQ.cur<70?[262,42]:[86,50],col=(l,a)=>`hsla(${PH[0]},${PH[1]}%,${Math.round(60+l*.3)}%,${a})`;
+ const PH=LQ.cur<40?[16,52]:LQ.cur<70?[262,30]:[92,30],col=(l,a)=>`hsla(${PH[0]},${PH[1]}%,${Math.round(22+l*.3)}%,${a})`;
  if(document.hidden){LQ.dc=null;requestAnimationFrame(liqLoop);return}
  x.clearRect(0,0,W,H);
  if(LQ.cur>.4){
@@ -1098,7 +1107,7 @@ function vHoje(){
  const g=h<6?"Boa noite":h<13?"Bom dia":h<20?"Boa tarde":"Boa noite",ins=tip(),pg=[[p,"%","Pontuação de hoje",p],[fm," min","Foco de hoje",fp],[wkN()," / "+S.wgoal,"Treinos esta semana",Math.min(100,wkN()/S.wgoal*100)]];
  return `<div class="hdr"><div class="sp"><h1 style="margin:0;font-size:28px"><span class="ac">${g},</span> ${esc(S.name.split(" ")[0])}</h1><div class="sub" style="margin:2px 0 0;font-size:13px;text-transform:capitalize">${D.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"})}</div></div><button class="npill" data-a="profile">${esc(S.name)}</button></div>
  <div class="pri ${S.prio.done?"d":""}" data-k="prio"><button class="ck ${S.prio.done?"on":""}" data-a="pdone"></button><div class="sp"><small>PRIORIDADE DE HOJE</small><b>${esc(S.prio.text)}</b>${wkFocus()?`<small style="margin-top:6px;letter-spacing:0;font-size:12px">Semana: ${esc(wkFocus())}</small>`:""}</div></div>
- <div><div class="sph ${pg[hp][3]>=52?"wet":""}" data-a="hp"><div class="liq"><canvas class="lq" width="360" height="360"></canvas>${(LV.c=pg[hp][3],"")}</div><div class="n">${pg[hp][0]}<small>${pg[hp][1]}</small></div><div class="c">${pg[hp][2]}</div></div></div>
+ <div><div class="sph ${pg[hp][3]>=52?"wet":""} ${pg[hp][3]>=38?"lc":""} ${pg[hp][3]>=62?"ln":""}" data-a="hp"><div class="liq"><canvas class="lq" width="360" height="360"></canvas>${(LV.c=pg[hp][3],"")}</div><div class="n">${pg[hp][0]}<small>${pg[hp][1]}</small></div><div class="c">${pg[hp][2]}</div></div></div>
  <div class="pgs">${[0,1,2].map(i=>`<i class="${i===hp?"on":""}"></i>`).join("")}</div>
  <div class="dc">${wk.map((d,i)=>`<button data-a="goday" data-i="${d.k}" class="${d.t?"t":""} ${d.k>dk()?"f":""}" style="--wc:${d.k>dk()?"transparent":(v=>v<40?"#ec8a62":v<70?"#d9cdf0":"#cfe8a3")(dscore(d.k))}"><b>${d.k>dk()?"":dscore(d.k)+"%"}</b>${"STQQSSD"[i]}</button>`).join("")}</div>
  ${closed(dk())?`<button class="btn g" style="width:100%;margin-bottom:16px" data-a="rep">Rever o relatório de hoje</button>`:""}
