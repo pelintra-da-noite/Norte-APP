@@ -2,6 +2,11 @@ name: Compilar APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
+env:
+  APP_VERSION: "2.0"
+  APP_CODE: "20"
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,6 +23,9 @@ jobs:
       - run: npm ci
       - run: npx cap add android
       - run: pip install pillow && python3 icons.py
+      - run: |
+          sed -i -E "s/versionCode [0-9]+/versionCode $APP_CODE/; s/versionName \"[^\"]*\"/versionName \"$APP_VERSION\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
       - run: cp native/*.java android/app/src/main/java/pt/alexandre/norte/ && python3 native/patch.py
       - run: npx cap sync android
       - run: |
@@ -36,3 +44,10 @@ jobs:
         with:
           name: norte-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publicar release (so em tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk "Norte-${GITHUB_REF_NAME}.apk"
+          gh release create "$GITHUB_REF_NAME" "Norte-${GITHUB_REF_NAME}.apk" --title "Norte ${GITHUB_REF_NAME#v}" --notes-file RELEASE.md --latest
