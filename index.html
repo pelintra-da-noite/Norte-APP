@@ -317,6 +317,11 @@ html[data-m="light"] .mst{background:rgba(255,255,255,.72);border-color:rgba(22,
 .dws{display:flex;gap:6px}.dws button{flex:1;aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--t);font-size:13px;padding:0}
 .dws button.on{background:var(--o);border-color:var(--o);color:#fff}
 html[data-m="light"] .sw{background:rgba(22,28,46,.12)}html[data-m="light"] .dws button{border-color:rgba(22,28,46,.15)}
+
+/* v60: correções do modo claro */
+html[data-m="light"] .ck.on{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.7),var(--o) 60%)!important;border-color:var(--o)!important}
+html[data-m="light"] .dots i{background:rgba(22,28,46,.14)}
+html[data-m="light"] .ic{color:var(--t);background:rgba(22,28,46,.07);border-color:rgba(22,28,46,.14)}
 </style></head><body>
 <div id="toast"></div><div id="m"></div>
 <nav id="nv"><div></div></nav>
@@ -359,7 +364,7 @@ const gp=()=>{let n=0,ok=0;for(let o=0;o<28;o++){if(dscore(dk(-o))>=50){n++;if(o
 let curH=212;
 function theme(){const H={foco:0,habitos:140,obj:322,dia:28,treino:120,medita:212},t=(H[view]!=null)?H[view]:212+173*gp();curH+=((t-curH)%360+540)%360-180;const r=document.documentElement;r.style.setProperty("--h",curH);{const hh=((t%360)+360)%360;r.style.setProperty("--bt",hh>=22&&hh<=200?"#0d1a24":"#fff")}r.style.setProperty("--bk",view==="foco"?"130deg":"-60deg");r.style.setProperty("--dl",view==="habitos"?-14:0);r.dataset.m=S.light?"light":"dark";r.dataset.v=view}
 function mood(d){const r=S.diary[d]||{};return `<div class="card glass"><h2>Como foi o dia ${d===dk()?"de hoje":d}?</h2><div class="row">${[1,2,3].map(n=>`<button class="btn" style="flex:1;padding:12px 4px;background:${r.m===n?MC[n][1]:"var(--f1)"};color:${r.m===n?"#000":"var(--t)"}" data-a="mood" data-i="${n}" data-j="${d}">${MC[n][0]}</button>`).join("")}</div><textarea style="margin-top:10px" data-c="note" data-d="${d}" rows="2" placeholder="Uma linha sobre o dia">${esc(r.n||"")}</textarea></div>`}
-const RD=()=>{if(!S.rd||S.rd.d!==dk())S.rd={d:dk(),m:0,did:"",why:"",tom:[]};return S.rd},needWhy=()=>!!(S.prio.text&&!S.prio.done&&S.prio.date===dk()),
+const RD=()=>{if(!S.rd||(S.rd.d!==dk()&&!document.querySelector(".fecho")))S.rd={d:dk(),m:0,did:"",why:"",tom:[]};return S.rd},needWhy=()=>!!(S.prio.text&&!S.prio.done&&S.prio.date===dk()),
  rdOK=()=>{const r=RD();return !!(r.m&&r.did.trim()&&(!needWhy()||r.why.trim()))};
 const ym=d=>d.slice(0,7),prevYM=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 function mStats(M){const inM=d=>typeof d==="string"&&d.slice(0,7)===M,days=Object.keys(S.diary).filter(inM),dd=days.map(k=>S.diary[k]),
@@ -420,7 +425,7 @@ function vDia(){
  ${dayView(sd)}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
 const AP=()=>{if(!isApk())return null;return _ap||(_ap=Capacitor.registerPlugin("Apps"))};
-const VER="v59";let DG="",awaitUse=false;
+const VER="v60";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
@@ -455,7 +460,7 @@ function vTreino(){
  <div class="card glass"><div class="row"><div class="sp"><h2 style="margin:0">Meta semanal</h2><div class="big2" style="margin-top:6px">${n}<small> / ${S.wgoal}</small></div></div><button class="ic" data-a="wg" data-i="-1">−</button><button class="ic" data-a="wg" data-i="1">+</button></div><div class="dots" style="margin-top:14px">${Array.from({length:S.wgoal},(_,q)=>`<i class="${q<n?"on":""}" style="flex:1;height:10px;border-radius:6px"></i>`).join("")}</div></div>
  <div class="card glass"><h2>Treino guiado</h2><div class="chips" style="margin:0 0 12px;flex-wrap:wrap">${CIR.map((x,i)=>`<button class="chip ${cp===i?"on":""}" data-a="wc" data-i="${i}">${x.n}</button>`).join("")}</div><div class="sub" style="margin:0 0 14px;font-size:13px">${c.e.length} exercícios, 40 s de esforço e 20 s de descanso. ${c.e.join(", ")}.</div><button class="btn go" style="width:100%" data-a="wstart">Começar</button></div>
  <div class="card"><h2>Registar treino</h2><div class="chips" style="margin:0 0 12px;flex-wrap:wrap;justify-content:flex-start">${TY.map(t=>`<button class="chip ${tsel===t?"on":""}" data-a="wt" data-i="${t}">${t}</button>`).join("")}</div><div class="row"><input id="wm" type="number" inputmode="numeric" placeholder="Minutos" data-e="wadd"><button class="btn" data-a="wadd">Registar</button></div></div>
- <div class="card"><h2>Últimos treinos</h2>${S.work.length?S.work.slice(-6).reverse().map(w=>`<div class="it"><span class="sp">${esc(w.t)}</span><span class="sub" style="margin:0">${w.d.slice(5)} · ${wd(w)}</span><button class="x" data-a="wdel" data-i="${w.id}">×</button></div>`).join(""):'<div class="sub">Sem registos.</div>'}</div>`}
+ <div class="card"><h2>Últimos treinos</h2>${S.work.length?S.work.slice(-6).reverse().map(w=>`<div class="it"><span class="sp">${esc(w.t)}</span><span class="sub" style="margin:0">${w.d.slice(8)}/${w.d.slice(5,7)} · ${wd(w)}</span><button class="x" data-a="wdel" data-i="${w.id}">×</button></div>`).join(""):'<div class="sub">Sem registos.</div>'}</div>`}
 const MED=[{n:"Calma",d:"Inspira 4 s, expira 6 s.",ph:[["Inspira",4],["Expira",6]]},{n:"Caixa",d:"Inspira, segura, expira, segura. 4 s cada.",ph:[["Inspira",4],["Segura",4],["Expira",4],["Segura",4]]},{n:"4-7-8",d:"Inspira 4 s, segura 7 s, expira 8 s.",ph:[["Inspira",4],["Segura",7],["Expira",8]]},{n:"Coerência",d:"Inspira 5 s, expira 5 s.",ph:[["Inspira",5],["Expira",5]]}];
 let M={sel:0,min:5,voz:true,mus:true,on:false,intro:false,pi:0,pEnd:0,end:0,cur:"",sc:1},MA=null;
 function placeBub(){const n=$("#nv div"),u=$("#nbub");if(!n||!u)return;const b=n.querySelector("button.on");if(!b||n.classList.contains("mini")||!b.offsetWidth){u.style.opacity=0;return}u.style.opacity=1;u.style.left=b.offsetLeft+"px";u.style.width=b.offsetWidth+"px"}
@@ -481,7 +486,7 @@ function vMed(){
  <div style="text-align:center;margin:0 0 16px">${medFig(false)}<div class="sub" style="font-size:13px;margin:8px 0 0">Senta-te direito e relaxa os ombros. Quando a luz cresce, inspira pelo nariz. Quando encolhe, expira devagar. Se a mente fugir, volta à luz.</div></div><button class="btn go" style="width:100%" data-a="mstart">Começar</button></div>
  <div class="card"><h2>Últimas sessões</h2>${S.med.length?S.med.slice(-5).reverse().map(x=>`<div class="it"><span class="sp">${esc(x.t)}</span><span class="sub" style="margin:0">${x.d.slice(5)} · ${x.m} min</span></div>`).join(""):'<div class="sub">Sem sessões.</div>'}<p class="sub" style="font-size:12px;margin:10px 0 0">A música é gerada pela app. Se sentires tonturas, volta a respirar normalmente.</p></div>`}
 let hp=0,navLock=0,LV={p:0,c:0};
-const dscore=k=>{if(k===dk())return score();const ps=[Math.min(1,focusMin(k)/50),S.work.some(w=>w.d===k)?1:0];if(S.habits.length)ps.push(S.habits.filter(h=>h.days.includes(k)).length/S.habits.length);return Math.round(ps.reduce((a,b)=>a+b,0)/ps.length*100)};
+const dscore=k=>{if(k===dk())return score();if(S.diary[k]&&S.diary[k].sc!=null)return S.diary[k].sc;const ps=[Math.min(1,focusMin(k)/50),S.work.some(w=>w.d===k)?1:0];if(S.habits.length)ps.push(S.habits.filter(h=>h.days.includes(k)).length/S.habits.length);return Math.round(ps.reduce((a,b)=>a+b,0)/ps.length*100)};
 function tip(){const h=new Date().getHours(),nw=S.work.some(w=>w.d===dk()),pe=S.habits.filter(x=>!x.days.includes(dk()));
  if(!focusMin()&&h<20)return["Ainda sem foco hoje","Faz uma sessão de 25 minutos antes de abrires outras apps.","foco"];
  if(!S.prio.done)return["A tua prioridade","Fecha a prioridade de hoje antes de começares outra coisa.","hoje"];
@@ -804,7 +809,7 @@ function vHab(){
  const L=S.habits.slice().sort((a,b)=>b.id-a.id);
  return `<h1>Hábitos</h1><p class="sub">Não quebres a corrente.</p>
  <div class="row" style="margin-bottom:14px"><input id="in" data-e="hadd" placeholder="Novo hábito (ex.: treino, ler 20 min)"><button class="btn" data-a="hadd">+</button></div>
- ${L.map(h=>`<div class="card" data-k="h${h.id}"><div class="row"><button class="ck ${h.days.includes(dk())?"on":""}" data-a="htog" data-i="${h.id}"></button><div class="sp"><b>${esc(h.n)}</b><div class="sub" style="margin:0;font-size:13px">Sequência: ${streak(h)} dias seguidos</div></div><button class="x" data-a="hdel" data-i="${h.id}">×</button></div><div class="dots" style="margin-top:10px">${[6,5,4,3,2,1,0].map(o=>`<i class="${h.days.includes(dk(-o))?"on":""}"></i>`).join("")}</div></div>`).join("")}`}
+ ${L.map(h=>`<div class="card" data-k="h${h.id}"><div class="row"><button class="ck ${h.days.includes(dk())?"on":""}" data-a="htog" data-i="${h.id}"></button><div class="sp"><b>${esc(h.n)}</b><div class="sub" style="margin:0;font-size:13px">Sequência: ${streak(h)} ${streak(h)===1?"dia seguido":"dias seguidos"}</div></div><button class="x" data-a="hdel" data-i="${h.id}">×</button></div><div class="dots" style="margin-top:10px">${[6,5,4,3,2,1,0].map(o=>`<i class="${h.days.includes(dk(-o))?"on":""}"></i>`).join("")}</div></div>`).join("")}`}
 const gexp=g=>g.due&&g.due<dk()&&!g.fin;
 function vObj(){
  const hr=new Date().getHours(),L=S.goals.filter(g=>!g.fin||(g.fin===dk()&&!closed(dk()))).sort((a,b)=>b.id-a.id);
@@ -869,7 +874,7 @@ function act(a,i,j){
  case"mesok":S.monthSeen=ym(dk());anim=true;window.scrollTo(0,0);break;
  case"rdt":{const v=val("#rdt");if(!v)return;RD().tom.push(v);break}
  case"rdx":RD().tom.splice(id,1);break;
- case"rdok":{if(!rdOK())return;const r=RD(),d=dk();S.diary[d]=Object.assign(S.diary[d]||{},{m:r.m,n:r.did.trim(),did:r.did.trim(),why:needWhy()?r.why.trim():"",tom:r.tom.slice(),pr:{t:S.prio.text||"",done:!!S.prio.done},sc:score(),closed:1,at:Date.now()});
+ case"rdok":{const r=S.rd;if(!r||!r.m||!r.did.trim())return;const d=r.d;S.diary[d]=Object.assign(S.diary[d]||{},{m:r.m,n:r.did.trim(),did:r.did.trim(),why:(r.why||"").trim(),tom:r.tom.slice(),pr:{t:S.prio.text||"",done:!!S.prio.done},sc:score(),closed:1,at:Date.now()});
   r.tom.forEach((t,q)=>S.tasks.push({id:Date.now()+q,t,done:false,from:d}));S.rd=null;rp=1;anim=true;view="rel";loadApps();break}
  case"rnext":rp=Math.min(rp+1,repLines().length);setTimeout(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"}),60);break;
  case"mode":S.light=id===1;break;
