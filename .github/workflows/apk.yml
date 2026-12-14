@@ -15,7 +15,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: mkdir -p www && cp -f index.html www/index.html
-      - run: npm install
+      - run: npm ci
       - run: npx cap add android
       - run: pip install pillow && python3 icons.py
       - run: cp native/*.java android/app/src/main/java/pt/alexandre/norte/ && python3 native/patch.py
