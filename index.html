@@ -580,6 +580,34 @@ html body .ch .ln{stroke:var(--lime)!important}html body .ch .fb{fill:rgba(217,2
 html body .tile.tp .big2{color:var(--tx)!important}
 html body .chip.on{background:var(--lime)!important;color:var(--ink)!important}
 html body .btn.mb:not(.g):not([disabled]){background:var(--s2)!important;color:var(--tx)!important}html body .btn.mb.on:not(.g):not([disabled]){background:var(--mc)!important;color:var(--ink)!important}
+/* ===== v66: vidro fosco sobre brilho verde (sem backdrop-filter: o fundo é fixo, o vidro é simulado) ===== */
+:root{--bg:#0f1512;--s1:rgba(236,248,240,.075);--s2:rgba(236,248,240,.09);--line:rgba(236,248,240,.13);--tx:#f2f6f2;--mu:rgba(226,238,230,.58);--sagebg:rgba(228,238,214,.92)}
+html[data-m="light"]{--bg:#e6ede7;--s1:rgba(255,255,255,.55);--s2:rgba(255,255,255,.6);--line:rgba(255,255,255,.85);--tx:#16201b;--mu:rgba(22,32,27,.55)}
+html body{background:var(--bg)!important}
+html body::before{display:block!important;background:radial-gradient(90% 55% at 50% 8%,rgba(140,190,155,.42),transparent 70%),radial-gradient(70% 45% at 15% 100%,rgba(120,170,140,.22),transparent 70%),linear-gradient(180deg,#22302a 0%,#121915 55%,#0d120f 100%)!important}
+html[data-m="light"] body::before{display:block!important;background:radial-gradient(90% 55% at 50% 5%,rgba(255,255,255,.9),transparent 70%),linear-gradient(180deg,#cfdcd2 0%,#e3ebe4 45%,#eef2ec 100%)!important}
+html body .card,html body .sheet,html body .ins,html body .pri,html body .mst,html body .qt,html body .lgx,html body .pp,html body .tile,html body .card.glass{background:linear-gradient(160deg,rgba(236,248,240,.11),rgba(236,248,240,.05))!important;border:1px solid var(--line)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.18)!important}
+html[data-m="light"] body .card,html[data-m="light"] body .sheet,html[data-m="light"] body .ins,html[data-m="light"] body .pri,html[data-m="light"] body .mst,html[data-m="light"] body .qt,html[data-m="light"] body .lgx,html[data-m="light"] body .pp,html[data-m="light"] body .tile,html[data-m="light"] body .card.glass{background:linear-gradient(160deg,rgba(255,255,255,.75),rgba(255,255,255,.5))!important;box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(40,70,50,.08)!important}
+html body .tc,html body input,html body textarea,html body .chip,html body .btn.g,html body .ic,html body .prw{background:rgba(236,248,240,.08)!important;border:1px solid rgba(236,248,240,.08)!important}
+html[data-m="light"] body .tc,html[data-m="light"] body input,html[data-m="light"] body textarea,html[data-m="light"] body .chip,html[data-m="light"] body .btn.g,html[data-m="light"] body .ic,html[data-m="light"] body .prw{background:rgba(255,255,255,.6)!important;border-color:rgba(255,255,255,.9)!important}
+html body .tc.pn{box-shadow:inset 0 0 0 1px rgba(236,138,98,.55)!important}
+html body nav div{background:linear-gradient(160deg,rgba(236,248,240,.14),rgba(236,248,240,.07))!important;border:1px solid rgba(236,248,240,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 16px 40px rgba(0,0,0,.4)!important}
+html[data-m="light"] body nav div{background:rgba(255,255,255,.72)!important;border-color:#fff!important;box-shadow:0 14px 34px rgba(40,70,50,.12)!important}
+html body .npill{background:rgba(236,248,240,.1)!important;border:1px solid var(--line)!important}
+html[data-m="light"] body .npill{background:rgba(255,255,255,.7)!important}
+html body .sph{background:radial-gradient(circle at 50% 28%,rgba(255,255,255,.14),rgba(236,248,240,.03) 70%)!important;border:1px solid rgba(236,248,240,.18)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 30px 60px rgba(0,0,0,.25)!important}
+html[data-m="light"] body .sph{background:radial-gradient(circle at 50% 28%,rgba(255,255,255,.95),rgba(255,255,255,.45) 70%)!important;border-color:#fff!important}
+.kg .kf{background:linear-gradient(180deg,rgba(236,138,98,.92) 0%,rgba(230,168,198,.88) 38%,rgba(217,205,240,.86) 62%,rgba(207,232,163,.9) 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)!important}
+.kg .kh{background:var(--sagebg)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)!important}
+html body .dc button.f b{background:rgba(236,248,240,.06)!important}
+html body .dc button.t b{box-shadow:0 0 0 2px #17201b,0 0 0 3.5px var(--tx)}
+html[data-m="light"] body .dc button.t b{box-shadow:0 0 0 2px #e3ebe4,0 0 0 3.5px var(--tx)}
+html body .ppr i,html body .kb{background:rgba(236,248,240,.1)!important}
+html body .ppr em{background:rgba(236,248,240,.42)}
+html body .pop{background:rgba(8,14,11,.55)!important}
+html body .pcard{background:linear-gradient(160deg,#2a3630,#1a231e)!important;border:1px solid var(--line)!important}
+html[data-m="light"] body .pcard{background:linear-gradient(160deg,#fff,#eef3ef)!important}
+html body #toast{background:#25302a!important}
 </style></head><body>
 <div id="toast"></div><div id="m"></div>
 <nav id="nv"><div></div></nav>
@@ -716,7 +744,7 @@ function vDia(){
  ${dayView(sd)}${chart30()}${vEcra()}`}
 let apps=[],use={},acc=false,aq="",asort="n",_ap=null;
 const AP=()=>{if(!isApk())return null;return _ap||(_ap=Capacitor.registerPlugin("Apps"))};
-const VER="v65";let DG="",awaitUse=false;
+const VER="v66";let DG="",awaitUse=false;
 async function loadApps(){const P=AP();if(!P){DG=VER+" · não está a correr como app Android";return}try{const h=await P.hasAccess();acc=!!h.value;DG=VER+" · Android "+h.sdk+" · modo "+h.mode+" · permissão "+(h.perm?"sim":"não");if(!apps.length)apps=(await P.list()).apps;DG+=" · "+apps.length+" apps";use=acc?(await P.usage()).usage:{}}catch(e){DG=VER+" · erro: "+((e&&e.message)||e);toast("Erro a ler as apps: "+((e&&e.message)||e))}if(view==="dia"||view==="rel")render()}
 const hm=m=>m>=60?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m":m+"m";
 function vApps(){
