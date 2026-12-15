@@ -1,4 +1,4 @@
-**Norte 2.0.1**: correções de coerência na interface.
+**Norte 2.1**: correções de coerência na interface.
 
 **Correções**
 - A barra da pontuação de hoje enche-se suavemente durante a transição para a aba Hoje (também ao deslizar com o dedo), em vez de aparecer de repente.
@@ -6,4 +6,4 @@
 - Meditação: o anel deixou de ficar cortado. A caixa do anel e da explicação cresce na vertical para caber o anel no tamanho máximo, e o anel volta a aparecer e a respirar no ecrã antes de começar.
 - Foco: o ecrã ajusta os espaços à altura do telemóvel e deixa de ter scroll sem necessidade.
 
-**Instalar**: descarrega `Norte-v2.0.1.apk` aqui em baixo. Se já tens a Norte, instala por cima: os dados ficam.
+**Instalar**: descarrega `Norte-v2.1.apk` aqui em baixo. Se já tens a Norte, instala por cima: os dados ficam.
