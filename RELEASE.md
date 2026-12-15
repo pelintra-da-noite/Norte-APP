@@ -1,19 +1,9 @@
-**Norte 2.0**: design novo, mais estável e mais fluida.
+**Norte 2.1**: correções de coerência na interface.
 
-**Novidades**
-- Visual novo em vidro fosco verde, com lima, vermelho suave e lilás.
-- A pontuação do dia passou a ser uma barra com líquido, e o Foco, os Hábitos e a semana ficam visíveis sem scroll.
-- Troca de abas a deslizar com o dedo, em tempo real; o círculo do menu desliza de aba para aba.
-- Os bonecos do treino e da meditação são agora silhuetas de luz com anatomia, animadas a 60 fps.
-- A meditação mostra as etiquetas Mente, Peito e Respiração, e um anel guia a respiração.
-- O tempo no Foco, no Treino e na Meditação é só um número grande, sem bolhas.
-- Ícone novo.
+**Correções**
+- A barra da pontuação de hoje enche-se suavemente durante a transição para a aba Hoje (também ao deslizar com o dedo), em vez de aparecer de repente.
+- A cor da barra segue a pontuação certa (antes podia ficar vermelha nos 40%).
+- Meditação: o anel deixou de ficar cortado. A caixa do anel e da explicação cresce na vertical para caber o anel no tamanho máximo, e o anel volta a aparecer e a respirar no ecrã antes de começar.
+- Foco: o scroll fica bloqueado nesta aba e o conteúdo encolhe para caber no ecrã, mesmo com letra grande no Android.
 
-**Estabilidade**
-- Corrigido o bloqueio da app ao abrir no telemóvel ("registerPlugin is not a function").
-- Corrigidos o tempo de ecrã, a troca rápida de abas, o scroll com o perfil aberto e a seleção de texto ao manter o dedo.
-- Se os dados se danificarem, a app recupera sozinha a última cópia automática.
-- Se faltar espaço para guardar, a app liberta cópias antigas e avisa-te.
-- A app deixou de pedir a permissão de "dispositivos próximos".
-
-**Instalar**: descarrega `Norte-v2.0.apk` aqui em baixo e segue o README. Se já tens a Norte, instala por cima: os dados ficam.
+**Instalar**: descarrega `Norte-v2.1.apk` aqui em baixo. Se já tens a Norte, instala por cima: os dados ficam.

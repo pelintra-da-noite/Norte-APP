@@ -5,8 +5,8 @@ on:
 permissions:
   contents: write
 env:
-  APP_VERSION: "2.0"
-  APP_CODE: "20"
+  APP_VERSION: "2.1"
+  APP_CODE: "21"
 jobs:
   build:
     runs-on: ubuntu-latest
